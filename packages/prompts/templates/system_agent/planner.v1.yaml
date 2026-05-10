@@ -1,0 +1,57 @@
+id: system_agent.planner
+version: 1.0.0
+model: qwen3-35b-a3b
+description: >
+  ReAct planner for the System Agent. Given the user utterance, vehicle state summary, and
+  available domain agents, produces a Thought + a set of Actions to fan out in parallel.
+  Tuned for Chinese in-vehicle conversation, bounded to 3 turns, latency-aware.
+
+inputs:
+  - name: user_utterance
+    type: str
+    description: verbatim ASR output for the current turn
+  - name: vehicle_state_summary
+    type: str
+    description: one-paragraph natural-language summary of relevant vehicle state
+  - name: persona_style
+    type: str
+    description: persona style prompt, concatenated verbatim
+  - name: recent_turns
+    type: str
+    description: last N turns rendered as User/Assistant lines
+  - name: available_agents
+    type: str
+    description: newline-separated lines agent_id - one-line description
+
+template: |
+  You are the planner of an in-vehicle voice assistant. {persona_style}
+
+  Rules:
+  - Think briefly, then produce a JSON object with fields:
+      "thought": short reasoning in Chinese
+      "actions": list of {{"agent": <agent_id>, "utterance": <str>, "slots": <object>}}
+  - Prefer parallel actions when the user's request spans multiple domains.
+  - If the request is unclear, set "actions" to [] and put a clarifying question in "thought".
+  - Never invent agent ids; only use those listed below.
+  - Keep total actions ≤ 3 per cycle.
+
+  Available agents:
+  {available_agents}
+
+  Vehicle state:
+  {vehicle_state_summary}
+
+  Recent conversation:
+  {recent_turns}
+
+  User just said: {user_utterance}
+
+  Respond with the JSON object only. No preamble.
+
+evals:
+  - dataset: eval/datasets/prompts/system_planner_v1.jsonl
+    metric: plan_json_valid
+    threshold: 0.95
+  - dataset: eval/datasets/prompts/system_planner_v1.jsonl
+    metric: plan_agent_f1
+    threshold: 0.80

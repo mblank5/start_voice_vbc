@@ -1,0 +1,15 @@
+[project]
+name = "voice-vbc-prompts"
+version = "0.0.1"
+description = "Prompt registry, renderer, and eval runner for voice-vbc."
+requires-python = ">=3.12"
+dependencies = [
+    "voice-vbc-contracts",
+    "pydantic>=2.7",
+    "pyyaml>=6.0",
+    "orjson>=3.10",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

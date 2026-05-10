@@ -1,0 +1,14 @@
+[project]
+name = "voice-vbc-core"
+version = "0.0.1"
+description = "Abstract base classes and transport seam for voice-vbc."
+requires-python = ">=3.12"
+dependencies = [
+    "voice-vbc-contracts",
+    "structlog>=24.1",
+    "anyio>=4.4",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

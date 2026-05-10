@@ -1,0 +1,15 @@
+[project]
+name = "voice-vbc-harness"
+version = "0.0.1"
+description = "Agent runtime: ReAct executor, dispatcher, session."
+requires-python = ">=3.12"
+dependencies = [
+    "voice-vbc-contracts",
+    "voice-vbc-core",
+    "anyio>=4.4",
+    "structlog>=24.1",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
