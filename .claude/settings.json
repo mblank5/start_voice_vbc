@@ -1,0 +1,25 @@
+{
+  "_comment": "Team-shared Claude Code settings. User-specific overrides go in .claude/settings.local.json (gitignored).",
+  "env": {
+    "VOICE_VBC_ENV": "dev"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(uv run *)",
+      "Bash(uv sync*)",
+      "Bash(make *)",
+      "Bash(pytest *)",
+      "Bash(git status)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git branch*)",
+      "Bash(ruff *)",
+      "Bash(mypy *)"
+    ],
+    "deny": [
+      "Bash(git push --force*)",
+      "Bash(git reset --hard*)",
+      "Bash(rm -rf *)"
+    ]
+  }
+}

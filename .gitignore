@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.uv/
+dist/
+build/
+
+# Test / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & local config
+.env
+.env.local
+*.pem
+*.key
+
+# Traces / audio / models (never commit)
+traces/
+audio_dumps/
+*.wav
+*.mp3
+*.onnx
+*.safetensors
+*.gguf
+models/
+
+# IDE
+.vscode/
+.idea/
+
+# Claude Code session exports (archived to docs/prompts_archive/ instead)
+.claude/sessions/
+
+# OS
+.DS_Store
+Thumbs.db

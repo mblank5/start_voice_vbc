@@ -1,0 +1,47 @@
+slug: nav_complex_multi_turn
+description: >
+  Complex navigation with ambiguity and multi-turn clarification.
+  User wants to pick up a child then go to the airport while avoiding tolls.
+  Agent should ask for clarification on the pickup location.
+
+seed: 42
+
+initial_state:
+  vehicle:
+    gear: D
+    location: {lat: 39.9042, lng: 116.4074, heading_deg: 90, speed_kmh: 45}
+    battery_pct: 72
+    range_km: 410
+  user:
+    user_id: u_demo
+    persona_id: default
+  tool_payloads:
+    # Scenario-provided mock payloads (keyed by tool id) — when provided, mock impls use
+    # these in preference to their default seed corpus.
+    nav.find_poi:
+      "学校":
+        - {name: "人大附中", lat: 39.9710, lng: 116.3210, distance_m: 9000}
+        - {name: "人大附小", lat: 39.9698, lng: 116.3350, distance_m: 9500}
+
+turns:
+  - utterance: "先去接娃然后去机场，别走收费的路"
+    expected: >
+      Agent should ask which school to pick up from (human didn't specify).
+    assertions:
+      - {kind: agent_reached, target: nav}
+      - {kind: status_equals, target: nav, value: clarification_needed}
+      - {kind: reply_contains, value: "哪个学校"}
+
+  - utterance: "人大附中"
+    expected: >
+      Agent plans multi-stop route: current location → 人大附中 → PEK airport, avoiding tolls.
+    assertions:
+      - {kind: tool_called, target: nav.route_plan}
+      - {kind: reply_contains, value: "人大附中"}
+      - {kind: reply_contains, value: "机场"}
+      - {kind: latency_below, value: 1500}
+
+events: []
+
+final_assertions:
+  - {kind: latency_below, value: 3000}
