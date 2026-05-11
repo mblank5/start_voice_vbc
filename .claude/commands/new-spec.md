@@ -1,26 +1,26 @@
 ---
-description: Generate a new module spec (requirements / design / tasks) under docs/specs/<module>/
+description: 在 docs/specs/<module>/ 下生成新模块 spec（需求/设计/任务）
 argument-hint: <module-name>
 ---
 
-Create a new spec for module `$ARGUMENTS` under `docs/specs/$ARGUMENTS/`.
+为模块 `$ARGUMENTS` 在 `docs/specs/$ARGUMENTS/` 下创建新 spec。
 
-Steps:
-1. First check whether `docs/specs/$ARGUMENTS/` already exists. If yes, stop and tell the user.
-2. Copy the three files from `docs/specs/_template/` into `docs/specs/$ARGUMENTS/`:
+步骤：
+1. 首先检查 `docs/specs/$ARGUMENTS/` 是否已存在。如果是，停下并告知用户。
+2. 将 `docs/specs/_template/` 中的三个文件复制到 `docs/specs/$ARGUMENTS/`：
    - `requirements.md`
    - `design.md`
    - `tasks.md`
-3. Replace `{{MODULE}}` with `$ARGUMENTS` in all three files.
-4. In `requirements.md`, ask me interactively for:
-   - One-sentence purpose
-   - Primary user scenario (1-3 bullets)
-   - Success metric (measurable)
-   - Hard constraints (latency, memory, dependencies)
-5. Fill in what you learn from me, leave the rest as `TODO:` markers.
-6. Do NOT fill `design.md` or `tasks.md` yet — those are for the next iteration after requirements are reviewed.
-7. Show me the final `requirements.md` and remind me to open a PR tagged `spec:$ARGUMENTS`.
+3. 在三个文件中将 `{{MODULE}}` 替换为 `$ARGUMENTS`。
+4. 在 `requirements.md` 中，交互式向我询问：
+   - 一句话用途
+   - 主要用户场景（1-3 条）
+   - 成功指标（可衡量的）
+   - 硬性约束（延迟、内存、依赖）
+5. 将从我处获得的信息填入，其余保留为 `TODO:` 标记。
+6. 暂不填写 `design.md` 或 `tasks.md` — 那些留待需求 review 后的下一个迭代。
+7. 展示最终的 `requirements.md` 并提醒我开一个标记为 `spec:$ARGUMENTS` 的 PR。
 
-Rules:
-- Do not write any implementation code. This command is docs-only.
-- Do not invent requirements I didn't state. If something is unclear, ask.
+规则：
+- 不写任何实现代码。此命令仅涉及文档。
+- 不发明我未陈述的需求。如有不清楚的，请询问。

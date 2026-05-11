@@ -1,21 +1,21 @@
 ---
-description: Generate a runbook skeleton for a service
+description: 为服务生成 runbook 骨架
 argument-hint: <service-name>
 ---
 
-Generate `docs/runbooks/$ARGUMENTS.md` by copying `docs/runbooks/_template/runbook.md` and filling in what is derivable from code.
+通过复制 `docs/runbooks/_template/runbook.md` 并填充可从代码推导的部分来生成 `docs/runbooks/$ARGUMENTS.md`。
 
-Steps:
-1. Verify `services/$ARGUMENTS/` exists.
-2. Copy the template.
-3. Auto-fill from code:
-   - Entrypoint (from `services/$ARGUMENTS/pyproject.toml` or `main.py`)
-   - Env vars (grep for `os.environ.get` / `os.getenv`)
-   - Ports (grep for `8000` / `9000` style in config)
-   - External dependencies (from `pyproject.toml` deps)
-4. Leave TODO markers for:
+步骤：
+1. 验证 `services/$ARGUMENTS/` 存在。
+2. 复制模板。
+3. 从代码自动填充：
+   - 入口点（从 `services/$ARGUMENTS/pyproject.toml` 或 `main.py`）
+   - 环境变量（grep `os.environ.get` / `os.getenv`）
+   - 端口（grep 配置中的 `8000` / `9000` 风格数字）
+   - 外部依赖（从 `pyproject.toml` 的 deps）
+4. 为以下内容留下 TODO 标记：
    - SLO
-   - Alert thresholds
-   - Recovery procedures
-   - On-call contact
-5. Show me the file and ask me to fill the TODOs interactively.
+   - 告警阈值
+   - 恢复流程
+   - 值班联系人
+5. 展示文件并询问我交互式填写 TODO。

@@ -1,52 +1,42 @@
-# ADR 0005: Edge/cloud state sync via WebSocket + versioned events
+# ADR 0005: 端云状态同步：WebSocket + 版本化事件
 
 - Status: Accepted
 - Date: 2026-05-10
 - Deciders: core team
 
-## Context
+## 背景
 
-Vehicle state (gear, speed, HVAC, battery) changes frequently and must be reflected
-cloud-side within tens of milliseconds for state-aware agent behavior (vehicle-agent
-clarifying requests, nav-agent considering speed). The link is mobile/cellular — lossy
-and variable.
+车辆状态（档位、车速、空调、电量）频繁变化，必须在数十毫秒内同步到云端，以支持状态感知的 agent 行为（vehicle-agent 确认请求、nav-agent 考虑车速）。链路为移动/蜂窝网络 — 有损且延迟波动。
 
-## Options considered
+## 备选方案
 
-### Option A — WebSocket, edge-owned state, cloud as replica, versioned events
-- Pros: Low latency, supports offline buffer + replay on reconnect. `version` gives
-  idempotent fan-out, avoids double-apply.
-- Cons: Need to handle reconnect and drift detection.
+### 方案 A — WebSocket，端侧持有状态，云端为副本，版本化事件
+- 优势：低延迟，支持离线缓冲 + 重连后回放。`version` 提供幂等扇出，避免重复应用。
+- 劣势：需要处理重连和漂移检测。
 
-### Option B — CRDT (e.g. Automerge)
-- Pros: Automatic convergence.
-- Cons: Overkill for our shape (edge is single writer for vehicle state; cloud is single
-  writer for user profile). Latency overhead.
+### 方案 B — CRDT（如 Automerge）
+- 优势：自动收敛。
+- 劣势：对我们的场景来说过于复杂（端侧是车辆状态的唯一写者；云端是用户画像的唯一写者）。有延迟开销。
 
-### Option C — Polling
-- Pros: Trivial.
-- Cons: Either too slow or too expensive. Fails the latency budget.
+### 方案 C — 轮询
+- 优势：实现简单。
+- 劣势：要么太慢要么太贵。无法满足延迟预算。
 
-## Decision
+## 决策
 
-**Option A.** `StateEvent` carries `version` (monotonic per entity), `source` (edge /
-cloud / sandbox), `changes` (dotted-path delta), `emitted_at`, and optional `trace_id`
-for correlation. Edge publishes vehicle deltas; cloud publishes user profile deltas.
-Both sides maintain last-seen-version per entity for dedup.
+**方案 A。** `StateEvent` 携带 `version`（按实体单调递增）、`source`（edge / cloud / sandbox）、`changes`（点号路径增量）、`emitted_at`，以及可选的 `trace_id` 用于关联。端侧发布车辆增量；云端发布用户画像增量。双方按实体维护最后已见版本用于去重。
 
-Session events (session start/end, turn start/end) are cloud-emitted.
+会话事件（session start/end、turn start/end）由云端发射。
 
-Gap detection: on reconnect, the edge sends `last_ack_version`; cloud replays missing
-deltas or falls back to a snapshot.
+缺口检测：重连时，端侧发送 `last_ack_version`；云端回放缺失增量或回退到快照。
 
-## Consequences
+## 后果
 
-- state-center service owns WebSocket termination, dedup, and fan-out.
-- All state reads can specify `min_version=N` — callers who just emitted a write can
-  immediately read their own writes.
-- Sandbox events are tagged `source=sandbox` so prod dashboards can filter them out.
+- state-center 服务负责 WebSocket 终结、去重和扇出。
+- 所有状态读取可指定 `min_version=N` — 刚发射写入的调用方可立即读到自己的写入。
+- Sandbox 事件标记 `source=sandbox`，以便生产仪表盘可过滤。
 
-## References
+## 参考
 
 - `packages/contracts/state_schema/events.py`
 - `services/state-center/README.md`

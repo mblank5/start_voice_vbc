@@ -1,47 +1,40 @@
-# ADR 0007: End-to-end latency budget 1500 ms (p95)
+# ADR 0007: 端到端延迟预算 1500 ms（p95）
 
 - Status: Accepted
 - Date: 2026-05-10
 - Deciders: core team
 
-## Context
+## 背景
 
-Voice UX in the car is unforgiving. Users perceive any reply >~1.5 s as sluggish;
->~2.5 s feels broken. We must set a budget now, before architectural choices make it
-unrecoverable, and hold services to it individually.
+车内语音体验对延迟极其敏感。用户感知 >~1.5 s 的回复为迟钝；>~2.5 s 则感觉坏了。我们必须在架构选择使其无法挽回之前现在就设定预算，并让每个服务各自遵守。
 
-## Decision
+## 决策
 
-**End-to-end p95 ≤ 1500 ms** measured from end-of-user-speech (VAD final) to first
-TTS audio frame reaching the speaker.
+**端到端 p95 ≤ 1500 ms**，从用户说话结束（VAD final）到第一帧 TTS 音频到达扬声器。
 
-Per-stage budgets:
+各阶段预算：
 
-| Stage | Budget (ms) | Owner |
+| 阶段 | 预算 (ms) | 负责方 |
 |---|---|---|
-| VAD end-of-speech | 200 | vad-service |
+| VAD 语音结束 | 200 | vad-service |
 | ASR partial→final | 300 | asr-service |
-| Context + State fetch (parallel) | 50 | context-center, state-center |
-| System planner (LLM first token + decode) | 350 | llm-inference + System Agent |
-| Domain agent + tools (parallel, first useful result) | 400 | agents + tool-registry |
-| System composer + TTS first chunk | 350 | llm-inference + tts-service |
-| Network + buffers | 150 | gateway, edge |
-| **Total** | **1500** | |
+| Context + State 获取（并行） | 50 | context-center, state-center |
+| System planner（LLM 首 token + 解码） | 350 | llm-inference + System Agent |
+| Domain agent + tools（并行，首个有效结果） | 400 | agents + tool-registry |
+| System composer + TTS 首 chunk | 350 | llm-inference + tts-service |
+| 网络 + 缓冲 | 150 | gateway, edge |
+| **合计** | **1500** | |
 
-Sum is 1800. We overbook 20% because stages overlap (streaming overlaps compose/TTS,
-parallel state fetch, etc.). Actual worst case without overlap would be 1800; with the
-overlap we realistically hold 1500.
+总和为 1800。我们超额预订 20%，因为阶段间存在重叠（流式重叠 compose/TTS、并行 state 获取等）。无重叠的实际最坏情况为 1800；有重叠时我们实际可控制在 1500。
 
-## Consequences
+## 后果
 
-- Each service tracks its stage latency with p95/p99 dashboards.
-- Breach by any service triggers alerts and is required to be mentioned in the next
-  week's status.
-- The ReAct executor's default wall-clock budget is 1000 ms (leaving 500 ms for IO stages).
-- If adding a new agent would breach this, the ADR to add that agent must explicitly
-  renegotiate the budget.
+- 每个服务用 p95/p99 仪表盘追踪其阶段延迟。
+- 任何服务超标触发告警，并要求在下周的周会中说明。
+- ReAct 执行器的默认时间预算为 1000 ms（留 500 ms 给 IO 阶段）。
+- 如果新增 agent 会突破该预算，新增该 agent 的 ADR 必须明确重新协商预算。
 
-## References
+## 参考
 
-- `services/README.md` latency budget table
-- ADR-0006 (ReAct bounds derive from this budget)
+- `services/README.md` 延迟预算表
+- ADR-0006（ReAct 的约束源自本预算）

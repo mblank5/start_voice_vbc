@@ -1,36 +1,36 @@
 ---
-description: Scaffold a new domain agent under agents/<name>/
+description: 在 agents/<name>/ 下生成新领域 Agent 脚手架
 argument-hint: <agent-name>
 ---
 
-Scaffold a new domain agent named `$ARGUMENTS` under `agents/$ARGUMENTS-agent/`.
+在 `agents/$ARGUMENTS-agent/` 下生成一个名为 `$ARGUMENTS` 的新领域 agent。
 
-Prerequisites to verify before generating:
-1. `agents/$ARGUMENTS-agent/` does not already exist.
-2. `docs/specs/$ARGUMENTS-agent/requirements.md` exists and is not empty (agent must have a spec first — if missing, stop and tell me to run `/new-spec $ARGUMENTS-agent` first).
-3. `packages/contracts/` defines any new message types this agent needs (ask me if unsure, do not invent).
+生成前需验证的前置条件：
+1. `agents/$ARGUMENTS-agent/` 尚不存在。
+2. `docs/specs/$ARGUMENTS-agent/requirements.md` 存在且不为空（agent 必须先有 spec — 如果缺失，停下并告诉我先运行 `/new-spec $ARGUMENTS-agent`）。
+3. `packages/contracts/` 中已定义此 agent 需要的所有新消息类型（不确定请问我，不要自行发明）。
 
-Generate the following files (all as minimal skeletons, no business logic):
+生成以下文件（均为最小骨架，无业务逻辑）：
 
 ```
 agents/$ARGUMENTS-agent/
-├── CLAUDE.md              # scope: only this agent; references root CLAUDE.md
-├── README.md              # one paragraph + how to run in sandbox
-├── pyproject.toml         # depends on packages/core and packages/contracts
+├── CLAUDE.md              # 范围：仅限本 agent；引用根目录 CLAUDE.md
+├── README.md              # 一段话 + 如何在 sandbox 中运行
+├── pyproject.toml         # 依赖 packages/core 和 packages/contracts
 ├── __init__.py
-├── agent.py               # class {Name}Agent(BaseAgent), no-op handle()
-├── tools_menu.py          # list of tool ids this agent subscribes to (initially empty)
-├── prompts/               # agent-specific prompts (empty)
+├── agent.py               # class {Name}Agent(BaseAgent)，no-op handle()
+├── tools_menu.py          # 本 agent 订阅的 tool id 列表（初始为空）
+├── prompts/               # agent 专用 prompt（空）
 └── tests/
-    └── test_contract.py   # verifies the agent implements BaseAgent correctly
+    └── test_contract.py   # 验证 agent 正确实现了 BaseAgent
 ```
 
-Content rules:
-- `agent.py` must import `BaseAgent` from `packages.core.agent_base` and only implement the minimal abstract methods. No logic.
-- `tools_menu.py` must have a typed list: `TOOLS: list[str] = []`.
-- `CLAUDE.md` must include: agent's single responsibility, its tool subscriptions, its latency budget, and forbidden behaviors.
-- `tests/test_contract.py` must pass against the current `BaseAgent`.
+内容规则：
+- `agent.py` 必须从 `packages.core.agent_base` 导入 `BaseAgent` 并仅实现最少的抽象方法。无逻辑。
+- `tools_menu.py` 必须有一个类型化列表：`TOOLS: list[str] = []`。
+- `CLAUDE.md` 必须包含：agent 的单一职责、tool 订阅、延迟预算和禁止行为。
+- `tests/test_contract.py` 必须能针对当前 `BaseAgent` 通过。
 
-After generation:
-- Run `uv run pytest agents/$ARGUMENTS-agent -q` to confirm tests pass.
-- Show me the tree and ask me to create a spec task list (`/new-spec $ARGUMENTS-agent` if not already done, else update the existing `tasks.md`).
+生成后：
+- 运行 `uv run pytest agents/$ARGUMENTS-agent -q` 确认测试通过。
+- 展示目录树并询问我是否需要创建 spec 任务列表（如未完成则 `/new-spec $ARGUMENTS-agent`，否则更新已有 `tasks.md`）。

@@ -28,7 +28,7 @@ def test_planner_v1_renders() -> None:
         },
     )
     assert "导航去天安门" in rendered
-    assert "Respond with the JSON object only" in rendered
+    assert "仅回复 JSON 对象" in rendered
 
 
 def test_renderer_rejects_missing_input() -> None:

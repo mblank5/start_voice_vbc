@@ -1,56 +1,55 @@
-# {{MODULE}} — Design
+# {{MODULE}} — 设计
 
-> Fill this after `requirements.md` is reviewed. Design is the "how" that answers the "what".
-> Keep it under two pages; detail belongs in code + docstrings.
+> 在 `requirements.md` review 完成后填写此文件。设计是回答"是什么"的"怎么做"。
+> 控制在两页以内；细节属于代码 + docstring。
 
-## Overview
+## 概述
 
-TODO: one-paragraph summary of the approach.
+TODO: 一段话总结方案。
 
-## Module boundaries
+## 模块边界
 
-What's in, what's out. Which contracts in `packages/contracts/` does this module touch?
-Which it must NOT touch?
+什么在范围内，什么在范围外。本模块涉及 `packages/contracts/` 中的哪些契约？
+哪些是绝对不能触碰的？
 
-## Data flow
+## 数据流
 
-TODO: sequence diagram or step list. Start from the AgentRequest / ToolCall entry and end at
-the reply.
+TODO: 时序图或步骤列表。从 AgentRequest / ToolCall 入口开始，到回复结束。
 
-## Key types
+## 关键类型
 
-TODO: list the new pydantic models or dataclasses; point at the file.
+TODO: 列出新增的 Pydantic 模型或 dataclass；指出文件位置。
 
-## External dependencies
+## 外部依赖
 
-| Dep | Why | Alternative considered |
+| 依赖 | 原因 | 考虑过的替代方案 |
 |---|---|---|
 | TODO | TODO | TODO |
 
-## Latency budget breakdown
+## 延迟预算分解
 
-| Substage | Target (ms) |
+| 子阶段 | 目标 (ms) |
 |---|---|
 | TODO | TODO |
 
-Sum must fit the module's allowance from ADR-0007.
+总和必须在 ADR-0007 分配给本模块的额度内。
 
-## Error handling
+## 错误处理
 
-- Which errors are recoverable vs terminal?
-- Which states result in `CLARIFICATION_NEEDED` vs `FAILED` vs `REFUSED`?
-- What does the agent say to the user on each class?
+- 哪些错误可恢复 vs 致命？
+- 哪些状态会产生 `CLARIFICATION_NEEDED` vs `FAILED` vs `REFUSED`？
+- 每种情况下 agent 对用户说什么？
 
-## Sandbox hooks
+## Sandbox 钩子
 
-- What mock implementations are needed?
-- What scenario assertions verify behavior?
-- What invariants always hold (regardless of scenario)?
+- 需要什么 mock 实现？
+- 什么场景断言验证行为？
+- 什么不变量始终成立（无论场景如何）？
 
-## Open questions
+## 待决问题
 
-- TODO: list unresolved design choices and who's deciding.
+- TODO: 列出未解决的设计选择以及谁来决策。
 
-## Out of scope
+## 超出范围
 
-- TODO: explicit list of things this design does NOT solve.
+- TODO: 明确列出本设计不解决的事项。

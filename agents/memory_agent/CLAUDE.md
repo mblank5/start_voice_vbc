@@ -1,21 +1,20 @@
-# agents/memory-agent — scope guide
+# agents/memory-agent — 范围指南
 
-## Responsibility
+## 职责
 
-Long-term memory (stable user facts) + episodic memory (events). Retrieval at turn start
-populates `ContextSnapshot.memories`; write-back happens post-turn from trace analysis.
+长期记忆（稳定的用户事实）+ 情景记忆（事件）。Turn 开始时检索并填充 `ContextSnapshot.memories`；写回发生在 turn 结束后，基于 trace 分析。
 
-## Latency budget
+## 延迟预算
 
-- Retrieval (top-k salience): ≤ 40 ms (called at turn start; must be fast)
-- Write-back: async; not on hot path
+- 检索（top-k 显著性）：≤ 40 ms（在 turn 开始时调用；必须快）
+- 写回：异步；不在热路径上
 
-## Tool subscriptions (initial)
+## Tool 订阅（初始）
 
-See `tools_menu.py`. Candidates: `ltm_query`, `ltm_upsert`, `episode_query`, `episode_append`.
+参见 `tools_menu.py`。候选：`ltm_query`、`ltm_upsert`、`episode_query`、`episode_append`。
 
-## Forbidden
+## 禁止行为
 
-- Blocking the turn start on memory retrieval. Use the hard 40 ms budget; return empty on timeout.
-- Writing memories inline during a turn. Buffer + flush post-turn.
-- Guessing memories the user didn't state. Facts need a source trace_id.
+- 在 turn 开始时阻塞等待记忆检索。使用硬性 40 ms 预算；超时则返回空。
+- 在 turn 内联写入记忆。缓冲 + turn 结束后刷新。
+- 猜测用户未曾陈述的记忆。事实需要一个来源 trace_id。

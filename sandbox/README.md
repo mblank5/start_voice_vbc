@@ -1,66 +1,63 @@
 # sandbox/
 
-Deterministic, scenario-driven end-to-end runner. **Same harness code as production** — only
-the Transport and tool bindings differ (see ADR-0002).
+确定性的、场景驱动的端到端运行器。**与生产使用相同的 harness 代码** — 仅 Transport 和 tool 绑定不同（参见 ADR-0002）。
 
-## Layout
+## 结构
 
 ```
 sandbox/
-├── scenario.py           # Pydantic models for scenarios
-├── runtime.py            # single-scenario runner CLI
-├── batch_runner.py       # parallel runner CLI (CI, regression, eval)
-├── mock_state/           # Mock StateBackend driven by scenario scripts (Phase 1)
-├── replay/               # Replay a trace (recorded in prod) as a scenario (Phase 1)
+├── scenario.py           # 场景的 Pydantic 模型
+├── runtime.py            # 单场景运行器 CLI
+├── batch_runner.py       # 并行运行器 CLI（CI、回归、eval）
+├── mock_state/           # 由场景脚本驱动的 Mock StateBackend（Phase 1）
+├── replay/               # 将 trace（线上录制）作为场景回放（Phase 1）
 ├── scenarios/
-│   ├── _schema.yaml      # (optional) JSON-schema for IDE validation
+│   ├── _schema.yaml      # （可选）供 IDE 校验的 JSON-schema
 │   ├── happy_path/
-│   ├── badcase/          # auto-generated from prod traces via /mine-badcase
-│   └── regression/       # curated hard cases
+│   ├── badcase/          # 通过 /mine-badcase 从线上 trace 自动生成
+│   └── regression/       # 精选的困难用例
 └── tests/
 ```
 
-## Writing a scenario
+## 编写场景
 
-Use the `/new-scenario <slug>` slash command. It will:
-1. Ask for initial state, user turns, expected behavior, assertions.
-2. Validate against the schema.
-3. Run a dry-run to confirm it parses.
+使用 `/new-scenario <slug>` 斜杠命令。它会：
+1. 询问初始状态、用户 turn、预期行为、断言。
+2. 根据 schema 校验。
+3. 运行一次干跑确认可解析。
 
-## Scenario schema (summary)
+## 场景 schema（摘要）
 
 ```yaml
-slug: my_scenario            # matches filename
+slug: my_scenario            # 匹配文件名
 description: >
-  One-paragraph description
-seed: 0                      # controls all randomness
+  一段描述
+seed: 0                      # 控制所有随机性
 
 initial_state:
-  vehicle: {...}             # VehicleState fields to seed
+  vehicle: {...}             # 要初始化的 VehicleState 字段
   user: {user_id, persona_id}
-  tool_payloads:             # mock tool responses by tool id
+  tool_payloads:             # 按 tool id 预设的 mock tool 响应
     nav.find_poi:
       "search_key": [...]
 
 turns:
   - utterance: "..."
-    expected: "narrative"
+    expected: "叙述"
     assertions:
       - {kind: tool_called, target: nav.route_plan}
-      - {kind: reply_contains, value: "some text"}
+      - {kind: reply_contains, value: "某段文本"}
       - {kind: latency_below, value: 1500}
 
-events:                      # scripted events at offsets
+events:                      # 按偏移量注入的脚本化事件
   - {at_ms: 2000, kind: traffic_jam}
 
-final_assertions: [...]      # checked once at end
+final_assertions: [...]      # 结束时一次性检查
 ```
 
-## Determinism rules
+## 确定性规则
 
-1. **No wall clock.** Tests must not read `time.time()` / `datetime.now()`.
-2. **Seeded randomness.** `seed` is passed to any tool that uses randomness.
-3. **No real network.** Mock impls only. If a scenario needs the internet, it's an
-   integration test, not a sandbox scenario.
-4. **State events tagged.** All state changes produced during a run carry `StateSource.SANDBOX`
-   so traces are clean.
+1. **禁止系统时钟。** 测试不得读取 `time.time()` / `datetime.now()`。
+2. **种子化随机。** `seed` 传递给任何使用随机性的 tool。
+3. **禁止真实网络。** 仅使用 Mock 实现。如果场景需要互联网，那它是集成测试，不是 sandbox 场景。
+4. **状态事件标记。** 运行期间产生的所有状态变更携带 `StateSource.SANDBOX`，以保持 trace 干净。

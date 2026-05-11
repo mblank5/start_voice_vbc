@@ -1,23 +1,20 @@
-# agents/vehicle-agent — scope guide
+# agents/vehicle-agent — 范围指南
 
-## Responsibility
+## 职责
 
-Vehicle control with state awareness. Must actively ask back on ambiguous requests
-("开窗" → "开哪扇？前左还是所有？"). Must refuse unsafe ops based on state
-("行驶中打开后备箱" → refuse + explain).
+带状态感知的车辆控制。必须在请求模糊时主动追问（"开窗" → "开哪扇？前左还是所有？"）。必须根据状态拒绝不安全操作（"行驶中打开后备箱" → 拒绝 + 解释）。
 
-## Latency budget
+## 延迟预算
 
-- Direct control: ≤ 200 ms (state check + tool call)
-- Clarification path: ≤ 300 ms (fast clarification turnaround matters for UX)
+- 直接控制：≤ 200 ms（状态检查 + tool 调用）
+- 确认路径：≤ 300 ms（快速确认周转对用户体验很重要）
 
-## Tool subscriptions (initial)
+## Tool 订阅（初始）
 
-See `tools_menu.py`. Candidates: `window_set`, `hvac_set`, `door_lock`, `defrost_toggle`,
-`seat_heat_set`, `trunk_open`.
+参见 `tools_menu.py`。候选：`window_set`、`hvac_set`、`door_lock`、`defrost_toggle`、`seat_heat_set`、`trunk_open`。
 
-## Forbidden
+## 禁止行为
 
-- Mutating state without emitting a `StateEvent` (via tool, never direct).
-- Calling controls that current gear/speed disallows — consult `VehicleState` first.
-- Optimistically replying "好的" before the control tool confirms.
+- 修改状态但不发射 `StateEvent`（通过 tool 发射，绝不直接操作）。
+- 调用当前档位/车速不允许的控制 — 先查阅 `VehicleState`。
+- 在控制 tool 确认之前就乐观地回复"好的"。

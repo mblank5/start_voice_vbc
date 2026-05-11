@@ -1,17 +1,16 @@
-# Onboarding — 30 minutes to a green run
+# 新人上手 — 30 分钟完成首次成功运行
 
-Welcome. This document is the contract: **if you follow these steps and something fails, it's
-a bug in the repo, not in you. Report it.**
+欢迎。本文档是契约：**如果你按照这些步骤操作但某个步骤失败了，那是仓库的 bug，不是你的问题。请报告。**
 
-## 0. Prerequisites
+## 0. 前置条件
 
 - Python 3.12+
-- [uv](https://github.com/astral-sh/uv) (package manager)
-- Docker (for local platform services later)
-- Access to the internal cluster (for LLM / ASR / TTS services — not needed for sandbox)
-- Claude Code configured with GLM-4.5 as the model
+- [uv](https://github.com/astral-sh/uv)（包管理器）
+- Docker（后续本地平台服务需要）
+- 内部集群访问权限（用于 LLM / ASR / TTS 服务 — sandbox 不需要）
+- Claude Code 已配置 GLM-4.5 作为模型
 
-## 1. Clone and install (5 min)
+## 1. 克隆与安装（5 分钟）
 
 ```bash
 git clone git@github.com:<org>/voice-vbc.git
@@ -19,16 +18,16 @@ cd voice-vbc
 uv sync
 ```
 
-## 2. Read these, in this order (10 min)
+## 2. 按顺序阅读以下文档（10 分钟）
 
-1. Root `README.md` — what we're building, at a glance.
-2. Root `CLAUDE.md` — **team rules**. Loaded by Claude Code every session.
-3. `docs/adr/README.md` — the seven architectural decisions that shape everything.
-4. `services/README.md` — the 10 services and their latency budgets.
+1. 根目录 `README.md` — 概览我们在做什么。
+2. 根目录 `CLAUDE.md` — **团队规范**。Claude Code 每个会话自动加载。
+3. `docs/adr/README.md` — 塑造一切的七项架构决策。
+4. `services/README.md` — 10 个服务及其延迟预算。
 
-Don't try to read the code yet. Read the docs first.
+先别急着读代码。先读文档。
 
-## 3. Run the sandbox dry-run (2 min)
+## 3. 运行 sandbox 干跑（2 分钟）
 
 ```bash
 uv run python -m sandbox.runtime \
@@ -36,75 +35,72 @@ uv run python -m sandbox.runtime \
     --dry-run
 ```
 
-Expected: JSON summary of the scenario. If this fails, stop and ping #voice-vbc-dev.
+预期：场景的 JSON 摘要。如果失败，停下来，在 #voice-vbc-dev 频道求助。
 
-## 4. Run the tests (3 min)
+## 4. 运行测试（3 分钟）
 
 ```bash
 uv run pytest -q
 ```
 
-All green? You're fully set up.
+全部绿灯？你的环境已完全就绪。
 
-## 5. Pick your first task (10 min)
+## 5. 选取你的第一个任务（10 分钟）
 
-Open a spec in `docs/specs/<your-module>/tasks.md`. Find a task tagged `M1` (skeleton
-milestone). Claim it in your team's channel.
+打开 `docs/specs/<your-module>/tasks.md` 中的 spec。找一个标记为 `M1`（骨架里程碑）的任务。在你的团队频道认领它。
 
-Before writing any code, open the module's `CLAUDE.md`. It tells you what this module
-does, its latency budget, and what's forbidden.
+写任何代码之前，先打开该模块的 `CLAUDE.md`。它会告诉你这个模块做什么、延迟预算是多少、哪些行为是被禁止的。
 
-## 6. Make a change
+## 6. 做一个改动
 
-The vibe-coding loop:
+vibe-coding 循环：
 
 ```
-┌─ (1) read relevant files — use `/read` or `grep` ──┐
-│                                                    │
-│   (2) if the task is >1 day → `/new-spec` first    │
-│                                                    │
-│   (3) small diff (<200 lines) via Claude Code      │
-│                                                    │
-│   (4) `/review-pr` — self-review against standards │
-│                                                    │
-│   (5) `uv run pytest -q` — tests pass              │
-│                                                    │
-│   (6) open PR; description links ADRs + prompts    │
-└────────────────────────────────────────────────────┘
+┌─ (1) 阅读相关文件 — 使用 `/read` 或 `grep` ──────┐
+│                                                   │
+│   (2) 如果任务 >1 天 → 先 `/new-spec`             │
+│                                                   │
+│   (3) 小 diff（<200 行）通过 Claude Code 完成      │
+│                                                   │
+│   (4) `/review-pr` — 按规范自审                    │
+│                                                   │
+│   (5) `uv run pytest -q` — 测试通过               │
+│                                                   │
+│   (6) 开 PR；描述中链接 ADR + prompt               │
+└───────────────────────────────────────────────────┘
 ```
 
-## 7. Your first PR
+## 7. 你的第一个 PR
 
-Your first PR should be boring: pick one TODO in a CLAUDE.md or README, fix it, open a
-PR. This exercises the full flow with low stakes.
+你的第一个 PR 应该很简单：挑一个 CLAUDE.md 或 README 中的 TODO，修复它，开一个 PR。这样可以用低风险的方式走通完整流程。
 
-## Where things live
+## 各功能对应位置
 
-| Want to... | Go to... |
+| 想要... | 去... |
 |---|---|
-| Add a new agent | `/new-agent <name>`, then fill `docs/specs/<name>-agent/` |
-| Add a new tool | `/new-tool <category> <name>`, then edit the two impls |
-| Add a sandbox scenario | `/new-scenario <slug>` |
-| Change a prompt | `packages/prompts/templates/<area>/<id>.v<ver>.yaml`, bump `version` |
-| Decide something architectural | `/write-adr <title>` |
-| Investigate a prod badcase | `/mine-badcase <trace-id>` |
-| Write a runbook | `/runbook <service>` |
+| 新增一个 agent | `/new-agent <name>`，然后填写 `docs/specs/<name>-agent/` |
+| 新增一个 tool | `/new-tool <category> <name>`，然后编辑两个实现 |
+| 添加 sandbox 场景 | `/new-scenario <slug>` |
+| 修改 prompt | `packages/prompts/templates/<area>/<id>.v<ver>.yaml`，升 `version` |
+| 做架构决策 | `/write-adr <title>` |
+| 调查线上 badcase | `/mine-badcase <trace-id>` |
+| 写 runbook | `/runbook <service>` |
 
-## Glossary
+## 术语表
 
-See root `CLAUDE.md` §9. If a term is missing, add it in your next PR.
+参见根目录 `CLAUDE.md` §9。如果缺少某术语，请在你的下一个 PR 中添加。
 
-## Help
+## 求助
 
-- Team channel: #voice-vbc-dev
-- Architecture questions: tag the ADR authors listed in the relevant `docs/adr/*.md`
-- "I'm blocked on access to X": post in channel, mention on-call
+- 团队频道：#voice-vbc-dev
+- 架构问题：在相关 `docs/adr/*.md` 中找到 ADR 作者并 @
+- "我被 X 的访问权限卡住了"：在频道发帖，@ on-call
 
-## Before you leave (hand-off checklist)
+## 离开前（交接清单）
 
-Any time you plan to be away >3 days:
+任何计划离开 >3 天时：
 
-- [ ] Assigned tasks have a status comment or are reassigned.
-- [ ] Your in-flight PRs have enough description that a teammate can pick them up.
-- [ ] Your interesting prompts are in `docs/prompts_archive/`.
-- [ ] Any prod findings you haven't yet converted to badcases — at least filed as issues.
+- [ ] 已分配任务有状态评论或已重新分配。
+- [ ] 进行中的 PR 有足够描述让队友可以接手。
+- [ ] 你有价值的 prompt 已放入 `docs/prompts_archive/`。
+- [ ] 尚未转化为 badcase 的线上发现 — 至少已作为 issue 记录。

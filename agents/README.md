@@ -1,27 +1,24 @@
 # agents/
 
-Each subdirectory is one agent. Seven agents total:
+每个子目录是一个 agent。共七个 agent：
 
-| Agent | Role |
+| Agent | 角色 |
 |---|---|
-| `system_agent` | Planner + composer. The single orchestrator. |
-| `nav_agent` | Navigation (simple + complex + multi-turn). |
-| `vehicle_agent` | Vehicle control with state awareness + active clarification. |
-| `music_agent` | Music playback + preference-driven content. |
-| `wiki_agent` | Knowledge Q&A: LLM / web search / fuzzy geo. |
-| `memory_agent` | Long-term + episodic memory. |
-| `manual_qa_agent` | Owner's manual RAG + live state Q&A. |
+| `system_agent` | Planner + composer。唯一的编排者。 |
+| `nav_agent` | 导航（简单 + 复杂 + 多轮）。 |
+| `vehicle_agent` | 带状态感知和主动确认的车辆控制。 |
+| `music_agent` | 音乐播放 + 偏好驱动的内容。 |
+| `wiki_agent` | 知识问答：LLM / 网络搜索 / 模糊地理。 |
+| `memory_agent` | 长期 + 情景记忆。 |
+| `manual_qa_agent` | 车主手册 RAG + 实时状态问答。 |
 
-## Conventions
+## 约定
 
-- Every agent inherits `BaseAgent` and sets `AGENT_ID: ClassVar[AgentId]`.
-- Every agent subscribes to a list of tools via `tools_menu.TOOLS`. Unsubscribed tools are
-  invisible to the agent at runtime.
-- Every agent has its own `CLAUDE.md` scoping behavior + latency budget + forbidden patterns.
-- Each agent's spec (`docs/specs/<agent>/`) owns requirements/design/tasks.
+- 每个 agent 继承 `BaseAgent` 并设置 `AGENT_ID: ClassVar[AgentId]`。
+- 每个 agent 通过 `tools_menu.TOOLS` 订阅一组 tool。未订阅的 tool 在运行时对该 agent 不可见。
+- 每个 agent 有自己的 `CLAUDE.md` 限定行为 + 延迟预算 + 禁止模式。
+- 各 agent 的 spec（`docs/specs/<agent>/`）拥有需求/设计/任务。
 
-## Directory naming
+## 目录命名
 
-Both directories and Python modules use snake_case (`system_agent`). This avoids Python's
-hyphen-import problem. References in documentation may informally use `system-agent` for
-readability — they point to the same thing.
+目录和 Python 模块均使用 snake_case（`system_agent`）。这避免了 Python 的连字符导入问题。文档中可非正式地使用 `system-agent` 以提高可读性 — 它们指向同一事物。

@@ -1,22 +1,21 @@
-# agents/manual-qa-agent — scope guide
+# agents/manual-qa-agent — 范围指南
 
-## Responsibility
+## 职责
 
-Answer "how do I...", "what does this icon mean", "why is the car doing X" questions using:
-- Owner's manual RAG corpus
-- Live vehicle state (for diagnostic questions)
+回答"怎么操作..."、"这个图标什么意思"、"车为什么在做 X"类问题，使用：
+- 车主手册 RAG 语料库
+- 实时车辆状态（用于诊断类问题）
 
-## Latency budget
+## 延迟预算
 
-- Manual-only query: ≤ 700 ms (retrieval + compose)
-- State-augmented query: ≤ 800 ms
+- 纯手册查询：≤ 700 ms（检索 + 组合）
+- 状态增强查询：≤ 800 ms
 
-## Tool subscriptions (initial)
+## Tool 订阅（初始）
 
-See `tools_menu.py`. Candidates: `manual_search`, `diagnostic_lookup`.
+参见 `tools_menu.py`。候选：`manual_search`、`diagnostic_lookup`。
 
-## Forbidden
+## 禁止行为
 
-- Answering without a citation to the manual for manual-sourced facts. Composer must be able
-  to surface the citation if asked.
-- Diagnosing safety-critical issues (e.g. "brake warning light") without escalation hint.
+- 对手册来源的事实不带引用就回答。Composer 必须能在被追问时展示引用。
+- 对安全关键问题（如"刹车警告灯"）进行诊断而不带升级提示。

@@ -1,55 +1,49 @@
-# ADR 0001: MCP with local extensions as the agent/tool protocol
+# ADR 0001: MCP 加本地扩展作为 agent/tool 协议
 
 - Status: Accepted
 - Date: 2026-05-10
 - Deciders: core team
 
-## Context
+## 背景
 
-We need one protocol for three kinds of traffic:
-1. System Agent ↔ Domain Agents (per-turn dispatch, sometimes streaming).
-2. Agents ↔ Tool Registry (discover + call tools).
-3. (Implicitly) a registry where new tools can be added without touching the planner.
+我们需要一个协议覆盖三类流量：
+1. System Agent ↔ Domain Agent（按 turn 分发，有时流式）。
+2. Agent ↔ Tool Registry（发现 + 调用 tool）。
+3. （隐含）一个注册中心，新 tool 可在不修改 planner 的情况下添加。
 
-The protocol must be simple, language-agnostic, and not tie us to any agent framework.
+该协议必须简单、语言无关，且不绑定任何 agent 框架。
 
-## Options considered
+## 备选方案
 
-### Option A — MCP (Model Context Protocol) with voice-vbc extensions
-- Pros: Well-specified tool discovery + call shape. LLM tool-calling integrations exist.
-  Easy to expose tools to other teams later.
-- Cons: MCP doesn't cover Agent-to-Agent dispatch shape directly; we need a thin wrapper.
+### 方案 A — MCP（Model Context Protocol）加 voice-vbc 扩展
+- 优势：规范良好的 tool 发现 + 调用格式。已有 LLM tool-calling 集成。
+  便于将来向其他团队暴露 tool。
+- 劣势：MCP 不直接覆盖 Agent-to-Agent 分发格式；我们需要一个薄封装。
 
-### Option B — OpenAI-style function calling baked into the planner
-- Pros: Simplest possible. LLM already knows the shape.
-- Cons: Couples the planner tightly to tool surface. Streaming, parallel calls, and
-  budget fields all require one-off extensions anyway.
+### 方案 B — OpenAI 风格函数调用直接写入 planner
+- 优势：最简单。LLM 已经熟悉该格式。
+- 劣势：planner 与 tool 接口紧耦合。流式、并行调用和预算字段仍需逐一扩展。
 
-### Option C — Custom JSON-RPC
-- Pros: Total freedom.
-- Cons: We'd reinvent the discovery + spec format that MCP already provides.
+### 方案 C — 自定义 JSON-RPC
+- 优势：完全自由。
+- 劣势：我们会重新发明 MCP 已经提供的发现 + 规范格式。
 
-## Decision
+## 决策
 
-**MCP is the wire shape for tool traffic.** We extend `ToolSpec` with voice-vbc-specific
-fields (`idempotent`, `requires_state`, `latency_budget_ms`, `owner_team`) but keep the
-call/result envelopes compatible.
+**MCP 是 tool 流量的线路格式。** 我们用 voice-vbc 特有字段（`idempotent`、`requires_state`、`latency_budget_ms`、`owner_team`）扩展 `ToolSpec`，但保持 call/result 信封兼容。
 
-**Agent-to-agent traffic uses our own `AgentRequest` / `AgentResponse` / `AgentStreamChunk`
-/ `AgentCancel`** defined in `packages/contracts/agent_protocol/`. This carries budgets,
-context refs, and intent hints that MCP doesn't model.
+**Agent-to-agent 流量使用我们自己的 `AgentRequest` / `AgentResponse` / `AgentStreamChunk`
+/ `AgentCancel`**，定义在 `packages/contracts/agent_protocol/`。它携带预算、上下文引用和意图提示，这些是 MCP 未建模的。
 
-Both live in `packages/contracts/` and are versioned together.
+两者均位于 `packages/contracts/` 并统一版本管理。
 
-## Consequences
+## 后果
 
-- New tools register a ToolSpec with the Tool Registry; agents declare subscriptions in
-  `tools_menu.py`.
-- Prompt templates render the MCP-style tool schema for LLM consumption directly from
-  `ToolSpec` — no duplicated docs.
-- If we ever want to expose tools to external teams, MCP gives us that for free.
+- 新 tool 向 Tool Registry 注册一个 ToolSpec；agent 在 `tools_menu.py` 中声明订阅。
+- Prompt 模板直接从 `ToolSpec` 渲染 MCP 风格的 tool schema 供 LLM 消费 — 无需重复文档。
+- 如果将来需要向外部团队暴露 tool，MCP 开箱即用。
 
-## References
+## 参考
 
 - `packages/contracts/tool_protocol/spec.py`
 - `packages/contracts/agent_protocol/messages.py`

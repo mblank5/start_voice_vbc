@@ -1,49 +1,49 @@
 ---
-description: Self-review the current branch against team standards before requesting human review
+description: 在请求人类 review 前，按团队规范自审当前分支
 ---
 
-Self-review the current branch. Run against the uncommitted + committed changes on this branch vs `main`.
+自审当前分支。针对本分支相对 `main` 的未提交 + 已提交变更运行检查。
 
-Produce a report with the following sections. Do not skip any — mark N/A if truly not applicable.
+生成包含以下章节的报告。不可跳过任何一项 — 确实不适用时标记 N/A。
 
-### 1. Scope check
-- List every file changed. For each, in one line, say why it changed.
-- Flag files that look unrelated to the stated PR purpose.
+### 1. 范围检查
+- 列出所有变更的文件。对每个文件，用一行说明为什么改动。
+- 标记看起来与 PR 声明目的无关的文件。
 
-### 2. Contract compliance
-- Are all new/changed `packages/contracts/` schemas accompanied by impl updates?
-- Are any impls referencing contract fields that don't exist?
-- Any agent-to-agent message that bypasses the contracts layer?
+### 2. 契约合规性
+- 所有新增/变更的 `packages/contracts/` schema 是否伴随实现更新？
+- 是否有实现引用了不存在的契约字段？
+- 是否有绕过契约层的 agent-to-agent 消息？
 
-### 3. Performance rules (see root `CLAUDE.md` §3)
-- Any sync IO on hot path?
-- Any stdlib `json` in hot path?
-- Any new `httpx.Client` per call?
-- Any non-streaming LLM call?
-- Any pickle?
-- Any `print` or unstructured log?
-- If this change touches the hot path, is there a microbench?
+### 3. 性能规范（参见根目录 `CLAUDE.md` §3）
+- 热路径上有同步 IO？
+- 热路径上有标准库 `json`？
+- 有每次调用新建 `httpx.Client`？
+- 有非流式 LLM 调用？
+- 有 pickle？
+- 有 `print` 或非结构化日志？
+- 如果本次变更触及热路径，是否有微基准测试？
 
-### 4. ReAct constraints (§4)
-- Any unbounded loops in the planner?
-- Any blocking tool call without timeout?
+### 4. ReAct 约束（§4）
+- planner 中有无界循环？
+- 有不带超时的阻塞 tool 调用？
 
-### 5. Prompt changes
-- List any `packages/prompts/templates/*.yaml` changed.
-- For each: is the `version` bumped? Does its eval still pass? (Run `uv run python -m packages.prompts.eval <id>` for each.)
+### 5. Prompt 变更
+- 列出所有变更的 `packages/prompts/templates/*.yaml`。
+- 对每个：`version` 是否已 bump？eval 是否仍通过？（对每个运行 `uv run python -m packages.prompts.eval <id>`。）
 
-### 6. Tests
-- What tests were added / changed?
-- Run `uv run pytest -q`. Report failures.
-- Run `uv run ruff check .` and `uv run mypy packages agents harness`. Report failures.
+### 6. 测试
+- 添加/变更了什么测试？
+- 运行 `uv run pytest -q`。报告失败。
+- 运行 `uv run ruff check .` 和 `uv run mypy packages agents harness`。报告失败。
 
-### 7. Docs
-- New module → does `docs/specs/<module>/` exist and match the code?
-- New decision → does a `docs/adr/*.md` exist?
-- Glossary terms introduced? Added to root `CLAUDE.md` §9?
+### 7. 文档
+- 新模块 → `docs/specs/<module>/` 是否存在且与代码匹配？
+- 新决策 → `docs/adr/*.md` 是否存在？
+- 引入了新术语？是否已添加到根目录 `CLAUDE.md` §9？
 
-### 8. Forbidden patterns (§8)
-- Any violation? List them.
+### 8. 禁止模式（§8）
+- 有违反？列出。
 
-### 9. Final verdict
-- `READY` / `NEEDS_WORK` with numbered list of required fixes.
+### 9. 最终结论
+- `READY` / `NEEDS_WORK`，附编号列表说明需修复项。

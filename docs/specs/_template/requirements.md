@@ -1,54 +1,51 @@
-# {{MODULE}} — Requirements
+# {{MODULE}} — 需求
 
-> Fill this first. The `design.md` and `tasks.md` are derived from this document.
-> Keep it short. If it's longer than two pages, you're over-specifying.
+> 首先填写此文件。`design.md` 和 `tasks.md` 由本文档推导。
+> 保持简短。如果超过两页，说明你过度规格化了。
 
-## Purpose
+## 用途
 
-TODO: one sentence. What does this module do, and why does it exist?
+TODO: 一句话。这个模块做什么，为什么存在？
 
-## Users
+## 用户
 
-TODO: who relies on this module?
-- End users (car drivers)? What scenarios?
-- Other agents / services? Which ones?
-- Ops / eval engineers?
+TODO: 谁依赖此模块？
+- 终端用户（驾驶员）？哪些场景？
+- 其他 agent / 服务？哪些？
+- 运维 / eval 工程师？
 
-## Primary scenarios
+## 主要场景
 
-TODO: list 3–5 bullet points of the canonical scenarios this module must handle.
+TODO: 列出 3–5 条该模块必须处理的典型场景。
 
-- Example: "User says '导航去天安门' while driving. Agent confirms destination, plans route,
-  returns ETA + summary."
+- 示例："用户在行驶中说'导航去天安门'。Agent 确认目的地，规划路线，返回预计到达时间 + 摘要。"
 
-## Success metric
+## 成功指标
 
-TODO: one measurable metric that tells us this module works. Must be scorable in the
-sandbox or from production traces.
+TODO: 一个可衡量的指标表明此模块工作正常。必须可在 sandbox 或从线上 trace 中评分。
 
-- Example: "For 100 representative navigation utterances, top-1 destination resolution
-  correct in ≥95% and p95 end-to-end ≤1.5 s."
+- 示例："对 100 条代表性导航语句，目的地首选解析正确率 ≥95% 且端到端 p95 ≤1.5 s。"
 
-## Hard constraints
+## 硬性约束
 
-| Constraint | Value | Source |
+| 约束 | 值 | 来源 |
 |---|---|---|
-| Latency budget | TODO ms | ADR-0007 |
-| Memory | TODO | |
-| Concurrency | TODO | |
-| Determinism | TODO | |
-| Dependencies | TODO | |
+| 延迟预算 | TODO ms | ADR-0007 |
+| 内存 | TODO | |
+| 并发 | TODO | |
+| 确定性 | TODO | |
+| 依赖 | TODO | |
 
-## Non-goals
+## 非目标
 
-TODO: explicit out-of-scope list. Things readers might *think* this module does.
+TODO: 明确的超出范围列表。读者可能会 *以为* 此模块做的事情。
 
-## Risks
+## 风险
 
-TODO: top 3 risks and their mitigations.
+TODO: 前 3 项风险及其缓解措施。
 
-## References
+## 参考
 
-- Related ADRs: TODO
-- Related specs: TODO
-- Upstream contracts: TODO
+- 相关 ADR: TODO
+- 相关 spec: TODO
+- 上游契约: TODO

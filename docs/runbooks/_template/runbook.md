@@ -1,91 +1,91 @@
-# Runbook: {{SERVICE}}
+# 运维手册: {{SERVICE}}
 
-> Use `/runbook {{SERVICE}}` to auto-fill what's derivable from code.
-> Fill the TODO sections yourself.
+> 使用 `/runbook {{SERVICE}}` 自动填充可从代码推导的部分。
+> 手动填写 TODO 部分。
 
-## Purpose
+## 用途
 
-What does this service do? One paragraph.
+本服务做什么？一段话说明。
 
-## Ownership
+## 负责人
 
-- On-call rotation: TODO
-- Primary owners: TODO
-- Slack / IM channel: TODO
+- 值班轮换: TODO
+- 主要负责人: TODO
+- Slack / IM 频道: TODO
 
 ## SLO
 
-| Metric | Target |
+| 指标 | 目标 |
 |---|---|
-| Availability | TODO |
-| Latency p95 | TODO |
-| Error rate | TODO |
+| 可用性 | TODO |
+| 延迟 p95 | TODO |
+| 错误率 | TODO |
 
-## How to run locally
+## 本地运行方法
 
 ```bash
-# TODO: exact command
+# TODO: 确切命令
 uv run python -m services.{{SERVICE}}.main
 ```
 
-## How to deploy
+## 部署方法
 
-- CI pipeline: TODO
-- Deploy command: TODO
-- Rollback command: TODO
+- CI 流水线: TODO
+- 部署命令: TODO
+- 回滚命令: TODO
 
-## Dependencies
+## 依赖
 
-- Upstream (things this service calls): TODO
-- Downstream (things that call this service): TODO
-- Data stores: TODO
+- 上游（本服务调用的）: TODO
+- 下游（调用本服务的）: TODO
+- 数据存储: TODO
 
-## Key env vars
+## 关键环境变量
 
-| Var | Purpose | Default |
+| 变量 | 用途 | 默认值 |
 |---|---|---|
 | TODO | | |
 
-## Ports
+## 端口
 
-| Port | Protocol | Purpose |
+| 端口 | 协议 | 用途 |
 |---|---|---|
 | TODO | | |
 
-## Observability
+## 可观测性
 
-- Dashboard: TODO
-- Main metrics: TODO
-- Trace span kinds emitted: TODO
+- 仪表盘: TODO
+- 主要指标: TODO
+- 发射的 trace span 类型: TODO
 
-## Alerts
+## 告警
 
-| Alert | Threshold | Runbook section |
+| 告警 | 阈值 | Runbook 章节 |
 |---|---|---|
 | TODO | | |
 
-## Common failures
+## 常见故障
 
-### Symptom: TODO
-**Likely cause:** TODO
-**Diagnosis:** commands to run, logs to check
-**Mitigation:** TODO
-**Root fix:** TODO
+### 现象: TODO
+**可能原因:** TODO
+**诊断:** 运行的命令、检查的日志
+**缓解:** TODO
+**根本修复:** TODO
 
-(repeat per known failure mode)
+（每种已知故障模式重复上述结构）
 
-## Recovery procedures
+## 恢复流程
 
-### Complete service down
-TODO step-by-step
+### 服务完全宕机
+TODO 逐步操作
 
-### Partial degradation (high latency)
-TODO step-by-step
+### 部分降级（高延迟）
+TODO 逐步操作
 
-### Data corruption
-TODO step-by-step
+### 数据损坏
+TODO 逐步操作
 
-## Post-incident
+## 事后
 
-- Write up within 48h: TODO template link
-- Link findings to tasks in `docs/specs/{{SERVICE}}/tasks.md` if fixes needed.
+- 48 小时内撰写复盘: TODO 模板链接
+- 如需修复，将发现关联到 `docs/specs/{{SERVICE}}/tasks.md` 中的任务。

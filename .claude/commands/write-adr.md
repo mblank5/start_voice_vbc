@@ -1,55 +1,55 @@
 ---
-description: Draft a new Architecture Decision Record under docs/adr/
+description: 在 docs/adr/ 下起草新的架构决策记录
 argument-hint: <short-title>
 ---
 
-Draft a new ADR titled `$ARGUMENTS`.
+起草一份标题为 `$ARGUMENTS` 的新 ADR。
 
-Steps:
-1. Find the highest existing ADR number under `docs/adr/` (files follow `NNNN-kebab-title.md`).
-2. Assign the next number (zero-padded to 4 digits).
-3. Create `docs/adr/<NNNN>-<kebab-case-of-$ARGUMENTS>.md` with this structure:
+步骤：
+1. 找到 `docs/adr/` 下已有 ADR 的最大编号（文件名格式为 `NNNN-kebab-title.md`）。
+2. 分配下一个编号（零填充到 4 位）。
+3. 创建 `docs/adr/<NNNN>-<kebab-case-of-$ARGUMENTS>.md`，结构如下：
 
 ```markdown
-# ADR <NNNN>: <Title>
+# ADR <NNNN>: <标题>
 
 - Status: Proposed
-- Date: <today YYYY-MM-DD>
-- Deciders: <ask me>
+- Date: <今天 YYYY-MM-DD>
+- Deciders: <问我>
 - Supersedes / Superseded-by: —
 
-## Context
+## 背景
 
-<describe the problem or force that prompted this decision>
+<描述促成此决策的问题或约束>
 
-## Options considered
+## 备选方案
 
-### Option A — <name>
-- Pros:
-- Cons:
+### 方案 A — <名称>
+- 优势:
+- 劣势:
 
-### Option B — <name>
-- Pros:
-- Cons:
+### 方案 B — <名称>
+- 优势:
+- 劣势:
 
-### Option C — <name>
-- Pros:
-- Cons:
+### 方案 C — <名称>
+- 优势:
+- 劣势:
 
-## Decision
+## 决策
 
-<chosen option and one-paragraph justification>
+<选择的方案及一段话的理由>
 
-## Consequences
+## 后果
 
-- Positive:
-- Negative:
-- Follow-ups: <specs / code changes this ADR triggers>
+- 正面:
+- 负面:
+- 后续: <此 ADR 触发的 spec / 代码变更>
 
-## References
+## 参考
 
-- <links to relevant specs, issues, external docs>
+- <相关 spec、issue、外部文档的链接>
 ```
 
-4. Interview me to fill the sections. Do not invent content.
-5. Leave Status as `Proposed`. Remind me it flips to `Accepted` only after team review in PR.
+4. 交互式采访我以填写各章节。不发明内容。
+5. Status 保留为 `Proposed`。提醒我：只有在 PR 中通过团队审核后才翻转为 `Accepted`。

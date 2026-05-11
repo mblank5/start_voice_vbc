@@ -1,42 +1,38 @@
 # tools/
 
-Tool implementations. Every tool has two bindings:
-- **real** — production (talks to actual APIs, CAN bus, etc.)
-- **mock** — sandbox (deterministic, scenario-driven)
+Tool 实现。每个 tool 有两套绑定：
+- **real** — 生产环境（与实际 API、CAN 总线等交互）
+- **mock** — sandbox（确定性，场景驱动）
 
-Both implement the same `BaseTool` interface. Which one the Tool Registry loads is decided
-at boot from `VOICE_VBC_TRANSPORT` / env. Agent code never sees the difference.
+两者实现相同的 `BaseTool` 接口。Tool Registry 在启动时根据 `VOICE_VBC_TRANSPORT` / 环境变量决定加载哪个。Agent 代码永远感知不到差异。
 
-## Layout
+## 结构
 
 ```
 tools/
-├── <category>/                    # e.g. nav_tools, vehicle_tools
-│   ├── __init__.py                # category package + registry hook
-│   ├── registry.py                # `register(registry)` — all tools in this category
-│   ├── <tool_name>.py             # router — selects real or mock at import time
-│   ├── <tool_name>_real.py        # real impl (skeleton in Phase 0)
-│   ├── <tool_name>_mock.py        # mock impl (skeleton in Phase 0)
+├── <category>/                    # 如 nav_tools, vehicle_tools
+│   ├── __init__.py                # 分类包 + registry 钩子
+│   ├── registry.py                # `register(registry)` — 注册本分类所有 tool
+│   ├── <tool_name>.py             # 路由器 — 导入时选择 real 或 mock
+│   ├── <tool_name>_real.py        # real 实现（Phase 0 为骨架）
+│   ├── <tool_name>_mock.py        # mock 实现（Phase 0 为骨架）
 │   └── tests/
-│       └── test_<tool_name>.py    # contract tests covering both impls
+│       └── test_<tool_name>.py    # 覆盖两个实现的契约测试
 ```
 
-## Naming
+## 命名
 
-- Tool ids are `<category>.<name>`, e.g. `nav.find_poi`, `vehicle.window_set`.
-- Python module names are snake_case matching the tool name.
-- Categories match agent scope: `nav_tools`, `vehicle_tools`, `music_tools`, `wiki_tools`,
-  `memory_tools`, `manual_tools`.
+- Tool id 格式为 `<category>.<name>`，如 `nav.find_poi`、`vehicle.window_set`。
+- Python 模块名为 snake_case，与 tool 名称匹配。
+- 分类与 agent 范围对应：`nav_tools`、`vehicle_tools`、`music_tools`、`wiki_tools`、`memory_tools`、`manual_tools`。
 
-## Rules
+## 规则
 
-1. Tools are **stateless**. State comes in via `ToolContext.state` or `ToolCall.arguments`.
-2. Tools **never raise** for tool-level failures — return `ToolResult` with a non-OK status.
-   Only infrastructure failures (malformed call, unreachable dependency) may bubble up.
-3. Mock impls must be **deterministic**. No `random` without seed, no `time.now()`.
-4. Tool-level `latency_budget_ms` is informational for the planner; the registry enforces
-   a hard cutoff at `call.wall_ms`.
-5. Real and mock must have the **same ToolSpec**. Diffs in behavior belong in scenario
-   payloads, not in the spec.
+1. Tool **无状态**。状态通过 `ToolContext.state` 或 `ToolCall.arguments` 传入。
+2. Tool **不为 tool 级失败抛异常** — 返回带非 OK 状态的 `ToolResult`。
+   仅基础设施故障（格式错误调用、依赖不可达）可以冒泡。
+3. Mock 实现必须 **确定性**。不允许无 seed 的 `random`，不允许 `time.now()`。
+4. Tool 级 `latency_budget_ms` 对 planner 仅为信息参考；registry 在 `call.wall_ms` 处强制截断。
+5. Real 和 mock 必须有 **相同的 ToolSpec**。行为差异属于场景 payload，而非 spec。
 
-See `nav_tools/find_poi.py` for the canonical template.
+参见 `nav_tools/find_poi.py` 了解规范模板。

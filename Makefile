@@ -1,14 +1,14 @@
 .PHONY: help install dev-up dev-down test lint fmt bench sandbox
 
 help:
-	@echo "install     install dependencies via uv"
-	@echo "dev-up      start local platform services (tool-registry, state-center, prompt-center, langfuse)"
-	@echo "dev-down    stop local platform services"
-	@echo "test        run unit tests"
+	@echo "install     通过 uv 安装依赖"
+	@echo "dev-up      启动本地平台服务（tool-registry、state-center、prompt-center、langfuse）"
+	@echo "dev-down    停止本地平台服务"
+	@echo "test        运行单元测试"
 	@echo "lint        ruff + mypy"
 	@echo "fmt         ruff format"
-	@echo "bench       hot-path microbenchmarks"
-	@echo "sandbox     run sandbox with default scenario"
+	@echo "bench       热路径微基准测试"
+	@echo "sandbox     使用默认场景运行 sandbox"
 
 install:
 	uv sync --all-extras

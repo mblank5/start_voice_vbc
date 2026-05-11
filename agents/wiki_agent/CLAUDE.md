@@ -1,25 +1,25 @@
-# agents/wiki-agent — scope guide
+# agents/wiki-agent — 范围指南
 
-## Responsibility
+## 职责
 
-Knowledge Q&A. Three-tier strategy:
-1. Static facts: answer from LLM directly (no tools).
-2. Dynamic facts (prices, news, today's weather): web search tool.
-3. Fuzzy place queries ("附近安静点的咖啡馆"): geo search + re-rank.
+知识问答。三级策略：
+1. 静态事实：由 LLM 直接回答（无 tool）。
+2. 动态事实（价格、新闻、今天天气）：网络搜索 tool。
+3. 模糊地点查询（"附近安静点的咖啡馆"）：地理搜索 + 重排序。
 
-Must decide tier per query; misuse of web search is a latency tax.
+必须对每个查询判断所属层级；滥用网络搜索是延迟税。
 
-## Latency budget
+## 延迟预算
 
-- Tier 1 (no tool): ≤ 400 ms
-- Tier 2 (1 search call): ≤ 900 ms
-- Tier 3 (geo + re-rank): ≤ 1000 ms
+- 第一层（无 tool）：≤ 400 ms
+- 第二层（1 次搜索调用）：≤ 900 ms
+- 第三层（地理搜索 + 重排序）：≤ 1000 ms
 
-## Tool subscriptions (initial)
+## Tool 订阅（初始）
 
-See `tools_menu.py`. Candidates: `web_search`, `geo_search`, `place_rerank`.
+参见 `tools_menu.py`。候选：`web_search`、`geo_search`、`place_rerank`。
 
-## Forbidden
+## 禁止行为
 
-- Calling `web_search` for obviously static facts (LLM costs way less).
-- Answering fuzzy places without current vehicle location (consult `VehicleState`).
+- 对明显的静态事实调用 `web_search`（LLM 成本低得多）。
+- 在没有当前车辆位置的情况下回答模糊地点问题（查阅 `VehicleState`）。

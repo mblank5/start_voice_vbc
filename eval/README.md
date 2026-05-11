@@ -1,48 +1,47 @@
 # eval/
 
-The data flywheel.
+数据飞轮。
 
 ```
-    prod traces ──► badcase_miner ──► candidate badcases
+    线上 trace ──► badcase_miner ──► 候选 badcase
                                           │
                                           ▼
-                              human confirms category
+                              人工确认分类
                                           │
                                           ▼
-             auto_labeler ──► sandbox scenarios + eval datasets
+             auto_labeler ──► sandbox 场景 + eval 数据集
                                           │
                                           ▼
-                         regression gate in CI  ◄──► prompt evals
+                         CI 回归门禁  ◄──► prompt eval
 ```
 
-## Layout
+## 结构
 
 ```
 eval/
 ├── datasets/
-│   ├── prompts/           # jsonl per prompt (for packages/prompts eval_runner)
-│   ├── e2e/               # end-to-end turn-level eval sets
-│   └── badcase/           # auto-generated from prod badcases
-├── metrics/               # metric functions; imported for side-effect registration
-│   ├── __init__.py        # registers into packages.prompts.eval_runner.METRICS
+│   ├── prompts/           # 每个 prompt 的 jsonl（供 packages/prompts eval_runner 使用）
+│   ├── e2e/               # 端到端 turn 级 eval 集
+│   └── badcase/           # 从线上 badcase 自动生成
+├── metrics/               # 指标函数；通过副作用导入注册
+│   ├── __init__.py        # 注册到 packages.prompts.eval_runner.METRICS
 │   ├── plan_metrics.py    # plan_json_valid, plan_agent_f1, ...
 │   ├── reply_metrics.py   # reply_contains, reply_intent_match
 │   └── latency_metrics.py # p95_under, latency_distribution
 ├── badcase_miner/
-│   ├── fetch.py           # pull traces from Langfuse
-│   ├── detectors/         # rule-based + LLM-judge detectors
+│   ├── fetch.py           # 从 Langfuse 拉取 trace
+│   ├── detectors/         # 基于规则 + LLM-judge 的检测器
 │   └── cli.py             # `python -m eval.badcase_miner.cli`
 ├── auto_labeler/
-│   ├── scenario_gen.py    # trace → sandbox scenario
+│   ├── scenario_gen.py    # trace → sandbox 场景
 │   ├── judge.py           # LLM-as-judge
 │   └── cli.py
-└── runners/               # CLIs for running eval suites
+└── runners/               # 运行 eval suite 的 CLI
 ```
 
-## Rules
+## 规则
 
-1. **Every metric is deterministic.** No wall-clock, no random without seed.
-2. **Metrics have names matching prompt eval declarations.** A prompt YAML referencing
-   `metric: plan_agent_f1` must resolve to an entry in `METRICS`.
-3. **Badcase scenarios must fail before the fix and pass after.** The miner verifies this.
-4. **Auto-labels require human confirmation before they enter regression.** Auto ≠ trusted.
+1. **所有指标必须确定性。** 禁止系统时钟，禁止无种子的随机。
+2. **指标名称必须匹配 prompt eval 声明。** 引用 `metric: plan_agent_f1` 的 prompt YAML 必须能在 `METRICS` 中解析到对应条目。
+3. **Badcase 场景必须在修复前失败、修复后通过。** Miner 会验证这一点。
+4. **自动标签在进入回归前需要人工确认。** 自动 ≠ 可信。

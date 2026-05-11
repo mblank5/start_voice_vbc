@@ -1,50 +1,49 @@
-# Prompts archive
+# Prompt 归档
 
-Where we keep the **interesting** Claude Code / GLM-4.5 sessions that produced key designs
-or solved hard bugs. One file per session. Format: `YYYY-MM-DD-<topic>.md`.
+保存 **有价值的** Claude Code / GLM-4.5 会话的地方——那些产出了关键设计或解决了棘手 bug 的会话。每个会话一个文件。格式：`YYYY-MM-DD-<topic>.md`。
 
-## Why keep them
+## 为什么要保存
 
-- Onboarding: new hires can read how decisions were actually made.
-- Debugging: if a bug traces back to a vibe-coded change, the prompt is the audit trail.
-- Learning: patterns that worked become `/slash-commands` in `.claude/commands/`.
+- 新人上手：新同事可以阅读决策是如何实际做出的。
+- 调试：如果一个 bug 追溯到 vibe-coded 的变更，prompt 就是审计线索。
+- 学习：有效的模式可提升为 `.claude/commands/` 中的 `/slash-commands`。
 
-## What to archive
+## 归档什么
 
-- Sessions that led to an accepted ADR.
-- Sessions that introduced a new agent, tool, or scenario.
-- Sessions where the model's output was surprisingly good or surprisingly bad.
-- Sessions that produced a prompt-engineering insight we want to remember.
+- 导致 ADR 被接受的会话。
+- 引入新 agent、tool 或场景的会话。
+- 模型输出出乎意料地好或出乎意料地差的会话。
+- 产出了值得记住的 prompt 工程洞察的会话。
 
-## What NOT to archive
+## 不归档什么
 
-- Every routine session. Noise drowns signal.
-- Sessions containing secrets, PII, or production trace payloads with user data.
+- 每个日常会话。噪声淹没信号。
+- 包含密钥、PII 或含用户数据的生产 trace payload 的会话。
 
-## File structure
+## 文件结构
 
 ```markdown
-# <topic> — <date>
+# <主题> — <日期>
 
-- Contributor: <name>
-- Related PR / ADR / spec: <links>
-- Model: claude-code + glm-4.5
-- Outcome: <1–3 sentences on what shipped>
+- 贡献者: <姓名>
+- 相关 PR / ADR / spec: <链接>
+- 模型: claude-code + glm-4.5
+- 成果: <1–3 句描述交付了什么>
 
 ## Prompt
-<paste the prompt or the relevant excerpt>
+<粘贴 prompt 或相关摘录>
 
-## Key exchanges
-<paste the pivotal 1–3 turns, not the whole session>
+## 关键交互
+<粘贴关键的 1–3 轮对话，不是整个会话>
 
-## Takeaways
-- <bullet>
-- <bullet>
+## 收获
+- <要点>
+- <要点>
 ```
 
-## Privacy & safety
+## 隐私与安全
 
-Redact:
-- User utterances from real vehicles
-- Internal URLs (keep structure, redact hostnames)
-- Anyone's PII
+脱敏处理：
+- 真实车辆的用户语音
+- 内部 URL（保留结构，脱敏主机名）
+- 任何人的 PII

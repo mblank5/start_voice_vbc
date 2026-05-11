@@ -1,22 +1,19 @@
-# Specs
+# Spec 文档
 
-One subdirectory per module. Inside each: `requirements.md`, `design.md`, `tasks.md`.
+每个模块一个子目录。内含：`requirements.md`、`design.md`、`tasks.md`。
 
-## Workflow
+## 工作流程
 
-1. Run `/new-spec <module>` — copies `_template/` → `docs/specs/<module>/`, fills
-   `requirements.md` interactively.
-2. Open a PR tagged `spec:<module>`. Team reviews requirements only.
-3. After merge, fill `design.md` and open another PR.
-4. After design merge, fill `tasks.md` and start implementing.
+1. 运行 `/new-spec <module>` — 将 `_template/` 复制到 `docs/specs/<module>/`，交互式填写 `requirements.md`。
+2. 开一个标记为 `spec:<module>` 的 PR。团队仅 review 需求部分。
+3. 合入后，填写 `design.md` 并开另一个 PR。
+4. 设计合入后，填写 `tasks.md` 并开始实现。
 
-This three-step flow is deliberate: reviewing a 500-line design on top of fuzzy
-requirements is how teams ship the wrong thing.
+这个三步流程是刻意的：在模糊需求之上 review 500 行设计，正是团队交付错误产物的方式。
 
-## Current specs
+## 当前 spec
 
-Each agent and each major service should have a spec entry here. Phase 0 ships the
-template only — specs are filled in by the owning teams.
+每个 agent 和每个主要服务都应在此处有 spec 条目。Phase 0 仅交付模板 — spec 由各负责团队填写。
 
 - `system-agent/` — (TODO)
 - `nav-agent/` — (TODO)

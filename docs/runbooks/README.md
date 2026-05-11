@@ -1,12 +1,9 @@
-# Runbooks
+# 运维手册
 
-One file per service. Required before a service ships to prod. Reviewed annually.
+每个服务一个文件。服务上线前必须完成。每年 review 一次。
 
-Use `/runbook <service>` to scaffold from `_template/runbook.md` with auto-fill of
-derivable bits (entrypoint, env vars, ports). You fill in the SLO, alerts, failures,
-and recovery procedures.
+使用 `/runbook <service>` 从 `_template/runbook.md` 生成骨架并自动填充可从代码推导的部分（入口点、环境变量、端口）。你需要手动填写 SLO、告警、故障模式和恢复流程。
 
-## Status
+## 状态
 
-Phase 0 — template only. Per-service runbooks get filled as each service's spec reaches
-milestone M4 (Hardening) in `docs/specs/<service>/tasks.md`.
+Phase 0 — 仅模板。各服务的 runbook 将在其 spec 到达里程碑 M4（加固）时填写，参见 `docs/specs/<service>/tasks.md`。
