@@ -101,7 +101,10 @@ class MockLLMClient(LLMClient):
         if any(marker in system_content for marker in _COMPOSER_MARKERS):
             return self._compose_reply(user_content)
 
-        return self._plan(user_content)
+        # 只在用户的真实 utterance 上匹配意图，而不是整段模板。
+        # 支持"用户刚刚说了：xxx" 和 "用户刚才说：xxx" 两种格式。
+        utterance = _extract_utterance(user_content)
+        return self._plan(utterance)
 
     def _plan(self, text: str) -> str:
         """Scan `text` for all matched intents; emit one action per intent."""
@@ -202,3 +205,34 @@ def _thought_verb(agent_name: str) -> str:
         "vehicle": "控制车辆",
         "music": "听音乐",
     }.get(agent_name, agent_name)
+
+
+_UTTERANCE_MARKERS = ("用户刚刚说了：", "用户刚才说：", "用户说：")
+
+
+def _extract_utterance(user_content: str) -> str:
+    """从 user 消息里抽取真正的用户 utterance。
+
+    Planner prompt 现在包含 Available Agents / 车辆状态等模板字段，这些内容里会出现
+    "导航" 这类关键词。我们只在最后一行的用户输入上做意图识别，避免误匹配。
+    """
+    if not user_content:
+        return ""
+    # 找最靠后的 marker（Planner 的模板是用户行在最后）。
+    best_idx = -1
+    best_marker_len = 0
+    for marker in _UTTERANCE_MARKERS:
+        idx = user_content.rfind(marker)
+        if idx > best_idx:
+            best_idx = idx
+            best_marker_len = len(marker)
+
+    if best_idx < 0:
+        return user_content  # 兼容不带 marker 的旧调用
+
+    tail = user_content[best_idx + best_marker_len :].strip()
+    # 砍到第一个空行或结尾 —— 避免把后续模板说明（"仅回复 JSON"）一起吞进来。
+    first_blank = tail.find("\n\n")
+    if first_blank >= 0:
+        tail = tail[:first_blank]
+    return tail.strip()

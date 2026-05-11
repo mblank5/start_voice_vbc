@@ -14,6 +14,7 @@
 | [0005](0005-edge-cloud-state-sync.md) | 端云状态同步：WebSocket + 版本化事件 | Accepted |
 | [0006](0006-react-with-parallel-actions.md) | ReAct 并行动作 + 有界预算 | Accepted |
 | [0007](0007-latency-budget.md) | 端到端延迟预算 1500 ms（p95） | Accepted |
+| [0008](0008-llm-backend-pluggability.md) | LLM 后端可插拔 + 先接 LongCat | Accepted |
 
 ## 如何添加
 

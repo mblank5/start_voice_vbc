@@ -20,6 +20,7 @@ from packages.contracts.common import AgentId, SpanId, TraceId, new_id, now_ms
 from packages.core import AgentContext, BaseAgent
 from packages.core.budget import Budget
 from packages.core.llm_client import LLMClient
+from packages.prompts import PromptRegistry, load_default_registry
 
 from agents.system_agent.composer import Composer
 from agents.system_agent.planner import Planner
@@ -42,6 +43,7 @@ class SystemAgent(BaseAgent):
         ctx: AgentContext,
         llm: LLMClient,
         config: SystemAgentConfig | None = None,
+        prompt_registry: PromptRegistry | None = None,
     ) -> None:
         super().__init__(ctx)
         self._llm = llm
@@ -51,6 +53,14 @@ class SystemAgent(BaseAgent):
             max_cycles=self._config.max_react_cycles,
         )
         self._composer = Composer(llm)
+        # Registry 加载失败不阻塞启动 —— Planner 有 fallback。
+        if prompt_registry is None:
+            try:
+                prompt_registry = load_default_registry()
+            except Exception as e:  # noqa: BLE001
+                _log.warning("prompt_registry_init_failed", error=repr(e))
+                prompt_registry = None
+        self._prompt_registry = prompt_registry
 
     async def handle_request(self, request: AgentRequest) -> AgentResponse:
         # Not the normal entry point. See plan_and_compose.
@@ -82,6 +92,7 @@ class SystemAgent(BaseAgent):
             self._llm,
             user_utterance=request.utterance,
             vehicle_summary=vehicle_summary,
+            registry=self._prompt_registry,
         )
 
         budget = Budget.from_ms(request.budget.wall_ms)
