@@ -31,7 +31,7 @@ class Planner:
         *,
         user_utterance: str,
         vehicle_summary: str = "",
-        available_agents: str = "nav - 导航Agent\nvehicle - 车控Agent",
+        available_agents: str = "nav - 导航Agent\nvehicle - 车控Agent\nmusic - 音乐Agent",
     ) -> None:
         self._llm = llm
         self._user_utterance = user_utterance

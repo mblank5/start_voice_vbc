@@ -1,8 +1,11 @@
 """Mock LLM client for sandbox MVP. Rule-based intent routing — no model calls.
 
-Supports two modes:
-1. Planner mode: detects intent keywords and returns structured JSON plan.
-2. Composer mode: detected by system prompt keywords; returns a natural Chinese summary.
+Two modes:
+1. Planner mode: detects intent keywords and returns a structured JSON plan. Supports
+   MULTI-INTENT: if the utterance touches more than one intent (nav + vehicle, vehicle +
+   music, etc.), emit one action per intent so the dispatcher fans them out in parallel.
+2. Composer mode: activated by system-prompt markers; echoes agent observations back as
+   natural Chinese, concatenating with "。" when multiple independent observations arrived.
 """
 
 from __future__ import annotations
@@ -15,15 +18,76 @@ from packages.core.llm_client import LLMClient
 _log = structlog.get_logger(__name__)
 
 _NAV_KEYWORDS = ("导航", "去", "到", "路线", "接", "机场", "学校", "回家", "出发")
-_VEHICLE_KEYWORDS = ("开窗", "关窗", "空调", "温度", "风量", "座椅", "车窗", "锁门", "解锁")
+_VEHICLE_KEYWORDS = (
+    "开窗",
+    "关窗",
+    "空调",
+    "温度",
+    "风量",
+    "座椅",
+    "车窗",
+    "锁门",
+    "锁车",
+    "解锁",
+    "后备箱",
+    "制冷",
+    "制热",
+)
+_MUSIC_KEYWORDS = (
+    "听",
+    "播放",
+    "放首",
+    "放一首",
+    "来首",
+    "来一首",
+    "歌",
+    "音乐",
+    "下一首",
+    "上一首",
+    "暂停",
+    "继续",
+)
+
 _COMPOSER_MARKERS = ("合成最终回复", "compose", "Compose", "COMPOSE", "合成回复")
+
+
+def _contains_any(text: str, keywords: tuple[str, ...]) -> bool:
+    return any(kw in text for kw in keywords)
+
+
+def _split_segment_for(text: str, target: str) -> str:
+    """Extract a substring of `text` most relevant to the `target` intent.
+
+    Heuristic: split on common connectives ('然后', '再', '顺便', '并', '同时'); pick the
+    segment containing a known keyword for that intent. If no split produces a clean match,
+    fall back to the original text.
+    """
+    connectives = ("然后", "顺便", "再顺便", "再", "同时", "并", "还有", "，", ",")
+    segments = [text]
+    for c in connectives:
+        next_segments: list[str] = []
+        for s in segments:
+            next_segments.extend([p for p in s.split(c) if p])
+        segments = next_segments
+
+    keywords_map = {
+        "nav": _NAV_KEYWORDS,
+        "vehicle": _VEHICLE_KEYWORDS,
+        "music": _MUSIC_KEYWORDS,
+    }
+    target_keywords = keywords_map[target]
+
+    matches = [s for s in segments if _contains_any(s, target_keywords)]
+    if matches:
+        # Prefer the shortest clean match — multi-intent utterances usually have tight segments.
+        return min(matches, key=len).strip()
+    return text
 
 
 class MockLLMClient(LLMClient):
     """Rule-based mock. Deterministic; suitable for end-to-end scaffold tests."""
 
     async def chat(self, messages: list[dict], **kwargs: object) -> str:
-        # Detect composer mode from system prompt.
         system_content = ""
         user_content = ""
         for msg in messages:
@@ -40,42 +104,101 @@ class MockLLMClient(LLMClient):
         return self._plan(user_content)
 
     def _plan(self, text: str) -> str:
-        # Check navigation keywords.
-        if any(kw in text for kw in _NAV_KEYWORDS):
+        """Scan `text` for all matched intents; emit one action per intent."""
+        intents: list[tuple[str, tuple[str, ...]]] = [
+            ("nav", _NAV_KEYWORDS),
+            ("vehicle", _VEHICLE_KEYWORDS),
+            ("music", _MUSIC_KEYWORDS),
+        ]
+
+        matched: list[str] = []
+        for name, keywords in intents:
+            if _contains_any(text, keywords):
+                matched.append(name)
+
+        if not matched:
             plan = {
-                "thought": "用户要导航，分派给导航Agent处理",
-                "actions": [
-                    {"agent": "nav", "utterance": text, "slots": {}}
-                ],
+                "thought": "不确定意图，需要澄清",
+                "actions": [],
             }
             return orjson.dumps(plan, option=orjson.OPT_NON_STR_KEYS).decode()
 
-        # Check vehicle control keywords.
-        if any(kw in text for kw in _VEHICLE_KEYWORDS):
+        # Single intent: keep the whole utterance as the action payload (agents have better
+        # context extraction than this rule-based mock).
+        if len(matched) == 1:
+            agent_name = matched[0]
             plan = {
-                "thought": "用户要控制车辆，分派给车控Agent处理",
-                "actions": [
-                    {"agent": "vehicle", "utterance": text, "slots": {}}
-                ],
+                "thought": f"用户要{_thought_verb(agent_name)}，分派给{agent_name}Agent处理",
+                "actions": [{"agent": agent_name, "utterance": text, "slots": {}}],
             }
             return orjson.dumps(plan, option=orjson.OPT_NON_STR_KEYS).decode()
 
-        # Unclear intent — no actions.
+        # Multi-intent: split the utterance per intent so each agent sees just its segment.
+        actions = []
+        for agent_name in matched:
+            segment = _split_segment_for(text, agent_name)
+            actions.append({"agent": agent_name, "utterance": segment, "slots": {}})
+
         plan = {
-            "thought": "不确定意图，需要澄清",
-            "actions": [],
+            "thought": "用户同时表达多个独立请求，并发分派",
+            "actions": actions,
         }
         return orjson.dumps(plan, option=orjson.OPT_NON_STR_KEYS).decode()
 
     def _compose_reply(self, observations_text: str) -> str:
-        """Generate a natural Chinese reply from observation summaries."""
-        # Extract key info from the observations text and compose a friendly reply.
-        if "天安门" in observations_text:
-            return "好的，已为您找到天安门，正在为您规划导航路线。"
-        if "人大附中" in observations_text or "学校" in observations_text:
-            return "找到了多个学校，请问您要去哪个学校？人大附中还是人大附小？"
-        if "clarification" in observations_text.lower() or "澄清" in observations_text:
-            return "请问您能再说具体一点吗？"
-        if observations_text.strip():
-            return f"好的，我来帮您处理。{observations_text[:50]}"
-        return "好的，我来帮您处理。"
+        """Generate a natural Chinese reply from observation summaries.
+
+        The composer's user prompt looks like:
+            用户说：...
+            观测结果：sum1；sum2；sum3
+        We focus on `观测结果:` and echo each summary cleanly, joined by "。".
+        """
+        # Extract the 观测结果 segment if present — otherwise fall back to the whole content.
+        obs_segment = observations_text
+        if "观测结果" in observations_text:
+            obs_segment = observations_text.split("观测结果", 1)[1]
+            # Strip the leading '：'
+            obs_segment = obs_segment.lstrip(":：").strip()
+
+        # The SystemAgent composer joins summaries with "；"; split on that.
+        summaries = [s.strip() for s in obs_segment.split("；") if s.strip()]
+
+        # Clean each summary: drop clarification residue we don't want to echo.
+        cleaned: list[str] = []
+        for s in summaries:
+            if not s:
+                continue
+            # Keep the summary as-is — mock tools and agents already write TTS-friendly text.
+            cleaned.append(s)
+
+        if not cleaned:
+            # Fall back to heuristic mapping (legacy behavior kept for existing tests).
+            if "天安门" in observations_text:
+                return "好的，已为您找到天安门，正在为您规划导航路线。"
+            if "人大附中" in observations_text or "学校" in observations_text:
+                return "找到了多个学校，请问您要去哪个学校？人大附中还是人大附小？"
+            if observations_text.strip():
+                return f"好的，我来帮您处理。{observations_text[:50]}"
+            return "好的，我来帮您处理。"
+
+        # Single summary: echo it directly (no artificial prefix), but suffix with "。"
+        if len(cleaned) == 1:
+            reply = cleaned[0]
+            if not reply.endswith(("。", "！", "!", "？", "?")):
+                reply += "。"
+            return reply
+
+        # Multiple summaries (multi-intent): join with "。" for clean composition.
+        parts: list[str] = []
+        for s in cleaned:
+            # Trim any existing trailing punctuation so joins are uniform.
+            parts.append(s.rstrip("。！!？?、，,；;"))
+        return "。".join(parts) + "。"
+
+
+def _thought_verb(agent_name: str) -> str:
+    return {
+        "nav": "导航",
+        "vehicle": "控制车辆",
+        "music": "听音乐",
+    }.get(agent_name, agent_name)
