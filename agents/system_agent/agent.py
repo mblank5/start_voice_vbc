@@ -1,4 +1,4 @@
-"""SystemAgent — plan, dispatch, compose. Stub for Phase 0.
+"""SystemAgent — plan, dispatch, compose.
 
 The System Agent's `handle_request` is not the primary entry point — the harness invokes
 `plan_and_compose` directly during turn handling. We still implement `handle_request` so
@@ -9,15 +9,23 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import structlog
+
 from packages.contracts.agent_protocol import (
     AgentRequest,
     AgentResponse,
     ResponseStatus,
 )
-from packages.contracts.common import AgentId, now_ms
+from packages.contracts.common import AgentId, SpanId, TraceId, new_id, now_ms
 from packages.core import AgentContext, BaseAgent
+from packages.core.budget import Budget
+from packages.core.llm_client import LLMClient
 
+from agents.system_agent.composer import Composer
+from agents.system_agent.planner import Planner
 from harness import ParallelDispatcher, ReActExecutor
+
+_log = structlog.get_logger(__name__)
 
 
 @dataclass(slots=True)
@@ -29,13 +37,20 @@ class SystemAgentConfig:
 class SystemAgent(BaseAgent):
     AGENT_ID = AgentId("system")
 
-    def __init__(self, ctx: AgentContext, config: SystemAgentConfig | None = None) -> None:
+    def __init__(
+        self,
+        ctx: AgentContext,
+        llm: LLMClient,
+        config: SystemAgentConfig | None = None,
+    ) -> None:
         super().__init__(ctx)
+        self._llm = llm
         self._config = config or SystemAgentConfig()
         self._executor = ReActExecutor(
             ParallelDispatcher(ctx.transport),
             max_cycles=self._config.max_react_cycles,
         )
+        self._composer = Composer(llm)
 
     async def handle_request(self, request: AgentRequest) -> AgentResponse:
         # Not the normal entry point. See plan_and_compose.
@@ -50,10 +65,53 @@ class SystemAgent(BaseAgent):
     async def plan_and_compose(self, request: AgentRequest) -> AgentResponse:
         """Primary entry point invoked by the harness.
 
-        TODO (Phase 1):
-        - Build planner with prompt `system_agent.planner` + LLM client
-        - Run executor
-        - Compose final reply with persona + observations
-        - Emit streaming TTS text chunks
+        1. Build planner with the user utterance and context.
+        2. Run the ReAct executor.
+        3. Compose final reply from observations.
         """
-        raise NotImplementedError("Phase 1: wire planner + composer")
+        # Build vehicle state summary for planner context.
+        vehicle = await self.ctx.state.get_vehicle()
+        vehicle_summary = (
+            f"档位={vehicle.gear.value}, "
+            f"位置=({vehicle.location.lat:.4f},{vehicle.location.lng:.4f}), "
+            f"速度={vehicle.location.speed_kmh}km/h, "
+            f"电量={vehicle.battery_pct}%"
+        )
+
+        planner = Planner(
+            self._llm,
+            user_utterance=request.utterance,
+            vehicle_summary=vehicle_summary,
+        )
+
+        budget = Budget.from_ms(request.budget.wall_ms)
+
+        result = await self._executor.run(
+            planner,
+            trace_id=request.trace_id,
+            session_id=request.session_id,
+            turn_id=request.turn_id,
+            parent_span_id=SpanId(new_id("span")),
+            budget=budget,
+            per_action_budget_ms=self._config.per_action_budget_ms,
+            context_ref=request.context_ref,
+            state_version=vehicle.version,
+        )
+
+        # Compose final reply.
+        reply = await self._composer.compose(result.responses, request.utterance)
+
+        _log.info(
+            "plan_and_compose_done",
+            cycles=result.total_cycles,
+            terminated=result.terminated.value,
+            reply_preview=reply[:60],
+        )
+
+        return AgentResponse(
+            request_id=request.request_id,
+            trace_id=request.trace_id,
+            status=ResponseStatus.OK,
+            result={"summary": reply, "reply": reply},
+            completed_at=now_ms(),
+        )
