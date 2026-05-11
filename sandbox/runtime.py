@@ -52,7 +52,7 @@ from agents.music_agent.agent import MusicAgent
 from agents.nav_agent.agent import NavAgent
 from agents.system_agent.agent import SystemAgent
 from agents.vehicle_agent.agent import VehicleAgent
-from sandbox.mock_llm import MockLLMClient
+from sandbox.llm_factory import LLMKind, build_llm
 from sandbox.mock_state import MockStateBackend
 from sandbox.scenario import AssertionKind, Scenario, ScenarioAssertion
 from sandbox.tool_executor import build_tool_executor
@@ -120,7 +120,7 @@ def _wrap_agent_handler(agent, agent_name: str, trackers: RunTrackers):
     return agent
 
 
-async def run(scenario: Scenario, dry_run: bool) -> int:
+async def run(scenario: Scenario, dry_run: bool, llm_kind: LLMKind = "auto") -> int:
     if dry_run:
         print(
             orjson.dumps(
@@ -158,8 +158,8 @@ async def run(scenario: Scenario, dry_run: bool) -> int:
     agent_registry: dict[AgentId, object] = {}
     transport = InProcTransport(agent_registry, tool_executor)  # type: ignore[arg-type]
 
-    # 6. Build LLM client.
-    llm = MockLLMClient()
+    # 6. Build LLM client — Mock or 真实 LongCat，取决于 kind + env。
+    llm = build_llm(llm_kind)
 
     # 7. Build agents + wrap handlers for status tracking.
     agent_ctx = AgentContext(transport=transport, state=state)
@@ -322,13 +322,22 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Run a sandbox scenario.")
     parser.add_argument("--scenario", type=pathlib.Path, required=True)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--llm",
+        choices=["auto", "mock", "longcat"],
+        default="auto",
+        help=(
+            "LLM 后端选择。auto=按 env 判断（有 LONGCAT_API_KEY 即用 longcat，"
+            "否则 mock）；mock=规则驱动零网络；longcat=真实调 LongCat API。"
+        ),
+    )
     args = parser.parse_args()
 
     scenario = load(args.scenario)
 
     import anyio
 
-    return anyio.run(run, scenario, args.dry_run)
+    return anyio.run(run, scenario, args.dry_run, args.llm)
 
 
 if __name__ == "__main__":
