@@ -1,0 +1,33 @@
+# CODEOWNERS for voice-vbc.
+#
+# Per CLAUDE.md §5, each track has an owner. Phase 0 all routes to @mblank5;
+# replace per track as teams stand up. GitHub matches the LAST pattern that
+# matches a given file — more specific rules go below the catch-all.
+
+# Catch-all — anything unclaimed.
+*                           @mblank5
+
+# Agents (one owner per agent per CLAUDE.md §1 — 1 system + 6 domain).
+/agents/system_agent/       @mblank5
+/agents/nav_agent/          @mblank5
+/agents/vehicle_agent/      @mblank5
+/agents/music_agent/        @mblank5
+/agents/wiki_agent/         @mblank5
+/agents/memory_agent/       @mblank5
+/agents/manual_qa_agent/    @mblank5
+
+# Cross-cutting platform code (contracts/core/prompts + harness).
+/packages/contracts/        @mblank5
+/packages/core/             @mblank5
+/packages/prompts/          @mblank5
+/harness/                   @mblank5
+
+# Architecture & docs.
+/docs/adr/                  @mblank5
+/docs/specs/                @mblank5
+/docs/runbooks/             @mblank5
+
+# Infra — CI, containerization, deployment.
+/.github/                   @mblank5
+/infra/                     @mblank5
+/Makefile                   @mblank5

@@ -1,5 +1,7 @@
 # voice-vbc
 
+[![CI](https://github.com/mblank5/start_voice_vbc/actions/workflows/ci.yml/badge.svg)](https://github.com/mblank5/start_voice_vbc/actions/workflows/ci.yml)
+
 车载语音助手。多 Agent 架构。基于 ReAct。自部署于 10×H200。
 
 > **初次接触本仓库？** 从 [`docs/onboarding.md`](docs/onboarding.md) 开始 — 30 分钟完成首次成功运行。
