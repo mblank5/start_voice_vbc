@@ -96,6 +96,19 @@ vibe-coding 循环：
 - 架构问题：在相关 `docs/adr/*.md` 中找到 ADR 作者并 @
 - "我被 X 的访问权限卡住了"：在频道发帖，@ on-call
 
+## 开启 GitHub Pages（可选）
+
+仓库里 `web/` 下有一个纯静态的对话 Demo，通过 `.github/workflows/pages.yml`
+自动部署。第一次用时，管理员需要在 GitHub 上把 Pages 开关打开：
+
+1. 进仓库 **Settings → Pages**。
+2. **Build and deployment** → **Source** 选 **GitHub Actions**（不是 Branch）。
+3. 保存后，push 一次 `phase-0-skeleton` 或 `main` 的 `web/**` 变更，workflow
+   会自动跑。部署成功后访问 `https://<owner>.github.io/<repo>/`。
+4. 第一次访问时，在左侧面板填 LongCat API Key（存在浏览器 localStorage，不上传）。
+
+细节见 [`web/README.md`](../web/README.md)。
+
 ## 离开前（交接清单）
 
 任何计划离开 >3 天时：
