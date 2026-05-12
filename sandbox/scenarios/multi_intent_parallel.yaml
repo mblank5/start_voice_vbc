@@ -1,0 +1,38 @@
+slug: multi_intent_parallel
+description: >
+  Multi-intent parallel dispatch. User says "关窗然后放首轻音乐" — two independent
+  intents in one utterance. Planner emits two actions in a single plan; dispatcher
+  fans them out concurrently; composer merges both observations into one reply.
+
+seed: 11
+
+initial_state:
+  vehicle:
+    gear: P
+    location: {lat: 39.9042, lng: 116.4074, heading_deg: 90, speed_kmh: 0}
+    battery_pct: 80
+    range_km: 400
+  user:
+    user_id: u_demo
+    persona_id: default
+  tool_payloads: {}
+
+turns:
+  - utterance: "关窗然后放首轻音乐"
+    expected: >
+      Planner detects both vehicle + music intents and fans out to both agents in one
+      cycle. Final reply mentions both 车窗 and a track being played.
+    assertions:
+      - {kind: agent_reached, target: vehicle}
+      - {kind: agent_reached, target: music}
+      - {kind: tool_called, target: vehicle.window_set}
+      - {kind: tool_called, target: music.search_tracks}
+      - {kind: tool_called, target: music.player_play}
+      - {kind: reply_contains, value: "车窗"}
+      - {kind: reply_contains, value: "播放"}
+      - {kind: latency_below, value: 2000}
+
+events: []
+
+final_assertions:
+  - {kind: latency_below, value: 3000}

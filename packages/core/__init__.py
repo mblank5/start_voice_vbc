@@ -9,6 +9,7 @@ from packages.core.errors import (
     TransportError,
     VoiceVbcError,
 )
+from packages.core.llm_client import LLMClient
 from packages.core.state_backend import StateBackend, StateSubscription
 from packages.core.tool_base import BaseTool, ToolContext
 from packages.core.transport import Transport
@@ -20,6 +21,7 @@ __all__ = [
     "Budget",
     "BudgetExceeded",
     "Deadline",
+    "LLMClient",
     "StateBackend",
     "StateSubscription",
     "ToolCallError",

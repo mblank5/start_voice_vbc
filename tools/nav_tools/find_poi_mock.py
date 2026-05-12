@@ -51,7 +51,8 @@ class FindPoiTool(BaseTool):
         limit = int(call.arguments.get("limit", 5))
 
         # TODO (sandbox wiring): pull corpus from `ctx.state` when scenario provides it.
-        hits = [p for p in _DEFAULT_CORPUS if query in p["name"]][:limit]
+        # Match if query contains POI name OR POI name contains query (fuzzy keyword match).
+        hits = [p for p in _DEFAULT_CORPUS if query in p["name"] or p["name"] in query][:limit]
 
         return ToolResult(
             call_id=call.call_id,

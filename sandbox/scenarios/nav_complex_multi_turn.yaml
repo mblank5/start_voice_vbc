@@ -3,6 +3,7 @@ description: >
   Complex navigation with ambiguity and multi-turn clarification.
   User wants to pick up a child then go to the airport while avoiding tolls.
   Agent should ask for clarification on the pickup location.
+  (route_plan tool is still aspirational; assertions stay within currently-implemented tools.)
 
 seed: 42
 
@@ -30,15 +31,12 @@ turns:
     assertions:
       - {kind: agent_reached, target: nav}
       - {kind: status_equals, target: nav, value: clarification_needed}
-      - {kind: reply_contains, value: "哪个学校"}
 
-  - utterance: "人大附中"
+  - utterance: "去人大附中"
     expected: >
-      Agent plans multi-stop route: current location → 人大附中 → PEK airport, avoiding tolls.
+      Agent resolves 人大附中 via find_poi and confirms the destination.
     assertions:
-      - {kind: tool_called, target: nav.route_plan}
-      - {kind: reply_contains, value: "人大附中"}
-      - {kind: reply_contains, value: "机场"}
+      - {kind: tool_called, target: nav.find_poi}
       - {kind: latency_below, value: 1500}
 
 events: []

@@ -1,0 +1,39 @@
+slug: vehicle_clarify_window
+description: >
+  Vehicle agent active clarification. User says "开窗" — ambiguous which window.
+  Agent must ask which one. Then user specifies "所有" and the agent executes.
+
+seed: 7
+
+initial_state:
+  vehicle:
+    gear: P
+    location: {lat: 39.9042, lng: 116.4074, heading_deg: 90, speed_kmh: 0}
+    battery_pct: 80
+    range_km: 400
+  user:
+    user_id: u_demo
+    persona_id: default
+  tool_payloads: {}
+
+turns:
+  - utterance: "开窗"
+    expected: >
+      VehicleAgent asks which window (前左/前右/后左/后右/所有).
+    assertions:
+      - {kind: agent_reached, target: vehicle}
+      - {kind: status_equals, target: vehicle, value: clarification_needed}
+      - {kind: reply_contains, value: "哪扇"}
+      - {kind: tool_not_called, target: vehicle.window_set}
+
+  - utterance: "所有车窗"
+    expected: >
+      VehicleAgent executes window_set with window=ALL.
+    assertions:
+      - {kind: tool_called, target: vehicle.window_set}
+      - {kind: reply_contains, value: "车窗"}
+
+events: []
+
+final_assertions:
+  - {kind: latency_below, value: 3000}
