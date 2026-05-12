@@ -58,6 +58,16 @@ make dev-up
 python -m sandbox.runtime --scenario sandbox/scenarios/nav_complex_multi_turn.yaml
 ```
 
+## 在线 Demo
+
+一个纯浏览器的对话 Demo 部署在 GitHub Pages，走 LongCat OpenAI 兼容接口直连 LLM：
+
+- 地址：`https://<owner>.github.io/<repo>/`（仓库开启 Pages 后生效 —— 见
+  [`docs/onboarding.md` §开启 Pages](docs/onboarding.md#开启-github-pages-可选)）。
+- 复刻了 System Agent 的 **plan → dispatch → compose** 架构，tools 走浏览器里的 mock。
+- 代码与说明：[`web/README.md`](web/README.md)。
+- API key 由用户填入、只存 `localStorage`，不会进仓库。
+
 ## 状态
 
 Phase 0 — 仅骨架。尚无 Agent 包含真实逻辑。各模块计划参见 `docs/specs/`。

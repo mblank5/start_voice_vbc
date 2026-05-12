@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>voice-vbc · 车载语音助手 Demo</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <header class="sidebar-header">
+        <h1>voice-vbc <span class="tag">demo</span></h1>
+        <p class="subtitle">车载语音助手 · 浏览器直连 LongCat</p>
+      </header>
+
+      <section class="panel">
+        <h2>设置</h2>
+        <label>
+          <span>LongCat API Key</span>
+          <input id="apiKey" type="password" placeholder="ak_..." autocomplete="off" spellcheck="false" />
+        </label>
+        <label>
+          <span>Model</span>
+          <input id="model" type="text" value="LongCat-Flash-Chat-2602-Exp" spellcheck="false" />
+        </label>
+        <label>
+          <span>Base URL</span>
+          <input id="baseUrl" type="text" value="https://api.longcat.chat/openai" spellcheck="false" />
+        </label>
+        <div class="btn-row">
+          <button id="saveBtn" class="btn btn-primary" type="button">保存</button>
+          <button id="clearBtn" class="btn" type="button">清空对话</button>
+        </div>
+        <p class="hint">
+          Key 保存在本地 <code>localStorage</code>，不会进仓库、不会上传后端。
+          没有 key？<a href="https://longcat.chat" target="_blank" rel="noopener">longcat.chat</a> 申请。
+        </p>
+      </section>
+
+      <section class="panel">
+        <h2>车辆状态</h2>
+        <div id="state" class="state-grid"></div>
+      </section>
+
+      <section class="panel">
+        <h2>推理过程</h2>
+        <div id="debug" class="debug">
+          <div class="hint">暂无调试信息。发一条消息后，这里会显示 planner 的 Thought / Actions / Observations。</div>
+        </div>
+      </section>
+
+      <footer class="sidebar-footer">
+        <a href="https://github.com/mblank5/start_voice_vbc" target="_blank" rel="noopener">Source on GitHub</a>
+      </footer>
+    </aside>
+
+    <main class="main">
+      <div id="chat" class="chat" role="log" aria-live="polite"></div>
+
+      <div id="suggestions" class="suggestions">
+        <button type="button" data-text="导航去天安门">导航去天安门</button>
+        <button type="button" data-text="关窗然后放首轻音乐">关窗 + 放首轻音乐</button>
+        <button type="button" data-text="车速多少？">车速多少？</button>
+        <button type="button" data-text="开空调到23度">开空调到23度</button>
+        <button type="button" data-text="锁车">锁车</button>
+        <button type="button" data-text="下一首">下一首</button>
+      </div>
+
+      <div class="composer">
+        <textarea id="input" rows="2" placeholder="试试：导航去天安门 / 关窗然后放首轻音乐（Enter 发送，Shift+Enter 换行）"></textarea>
+        <button id="sendBtn" class="btn btn-primary" type="button">发送</button>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
