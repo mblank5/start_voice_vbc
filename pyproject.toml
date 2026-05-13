@@ -53,4 +53,17 @@ asyncio_mode = "auto"
 testpaths = ["tests", "packages", "agents", "harness", "sandbox", "eval", "tools"]
 
 [tool.uv.workspace]
-members = ["packages/*", "agents/*", "services/*"]
+members = [
+    "packages/contracts",
+    "packages/core",
+    "packages/prompts",
+    "harness",
+    "agents/system_agent",
+]
+
+[tool.uv.sources]
+voice-vbc-agent-system = { workspace = true }
+voice-vbc-contracts = { workspace = true }
+voice-vbc-core = { workspace = true }
+voice-vbc-harness = { workspace = true }
+voice-vbc-prompts = { workspace = true }
