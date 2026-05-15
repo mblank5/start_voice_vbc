@@ -47,6 +47,51 @@ _MUSIC_KEYWORDS = (
     "暂停",
     "继续",
 )
+_WIKI_KEYWORDS = (
+    "天气",
+    "气温",
+    "下雨",
+    "股价",
+    "新闻",
+    "最新",
+    "今天发生",
+    "油价",
+    "汽油",
+    "附近",
+    "周围",
+    "旁边",
+)
+_MEMORY_KEYWORDS = (
+    "记住",
+    "记一下",
+    "请记得",
+    "帮我记",
+    "存一下",
+    "上次",
+    "之前",
+    "我家在",
+    "我的家",
+    "我家",
+    "你还记得",
+    "我喜欢",
+)
+_MANUAL_KEYWORDS = (
+    "胎压",
+    "气压",
+    "机油",
+    "保养",
+    "警告灯",
+    "故障灯",
+    "感叹号",
+    "续航",
+    "儿童锁",
+    "除霜",
+    "除雾",
+    "手册",
+    "怎么开",
+    "怎么用",
+    "怎么看",
+)
 
 _COMPOSER_MARKERS = ("合成最终回复", "compose", "Compose", "COMPOSE", "合成回复")
 
@@ -74,6 +119,9 @@ def _split_segment_for(text: str, target: str) -> str:
         "nav": _NAV_KEYWORDS,
         "vehicle": _VEHICLE_KEYWORDS,
         "music": _MUSIC_KEYWORDS,
+        "wiki": _WIKI_KEYWORDS,
+        "memory": _MEMORY_KEYWORDS,
+        "manual_qa": _MANUAL_KEYWORDS,
     }
     target_keywords = keywords_map[target]
 
@@ -108,7 +156,11 @@ class MockLLMClient(LLMClient):
 
     def _plan(self, text: str) -> str:
         """Scan `text` for all matched intents; emit one action per intent."""
+        # 顺序很重要：manual_qa / memory 这种"长关键词"先匹配，再 fallback 到通用 nav 等。
         intents: list[tuple[str, tuple[str, ...]]] = [
+            ("manual_qa", _MANUAL_KEYWORDS),
+            ("memory", _MEMORY_KEYWORDS),
+            ("wiki", _WIKI_KEYWORDS),
             ("nav", _NAV_KEYWORDS),
             ("vehicle", _VEHICLE_KEYWORDS),
             ("music", _MUSIC_KEYWORDS),
@@ -204,6 +256,9 @@ def _thought_verb(agent_name: str) -> str:
         "nav": "导航",
         "vehicle": "控制车辆",
         "music": "听音乐",
+        "wiki": "查信息",
+        "memory": "处理记忆",
+        "manual_qa": "查手册",
     }.get(agent_name, agent_name)
 
 

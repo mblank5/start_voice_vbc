@@ -1,0 +1,28 @@
+slug: wiki_weather
+description: |
+  问"今天天气怎么样" → wiki_agent 走 web_search → 返回北京天气。
+  验证 wiki agent 的 Tier-2（动态事实）路径。
+
+seed: 0
+
+initial_state:
+  vehicle:
+    gear: P
+    location: {lat: 39.9042, lng: 116.4074, heading_deg: 0, speed_kmh: 0}
+    battery_pct: 80
+  user:
+    user_id: u_demo
+    persona_id: default
+
+turns:
+  - utterance: 今天天气怎么样
+    expected: |
+      Wiki agent 应调用 web_search 并返回北京晴天的描述。
+    assertions:
+      - {kind: agent_reached, target: wiki}
+      - {kind: tool_called, target: wiki.web_search}
+      - {kind: reply_contains, value: "北京"}
+
+events: []
+
+final_assertions: []
