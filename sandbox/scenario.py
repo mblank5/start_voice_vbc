@@ -46,7 +46,7 @@ class ScenarioTurn(BaseModel):
         description="Natural-language description of expected agent behavior (docs only).",
     )
     # Per-turn assertions checked after the turn completes.
-    assertions: list["ScenarioAssertion"] = Field(default_factory=list)
+    assertions: list[ScenarioAssertion] = Field(default_factory=list)
 
 
 class ScenarioAssertion(BaseModel):

@@ -17,7 +17,7 @@ Streaming variants return `AsyncIterator` of chunks.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import AsyncIterator
+from collections.abc import AsyncIterator
 
 from packages.contracts.agent_protocol import AgentRequest, AgentResponse, AgentStreamChunk
 from packages.contracts.tool_protocol import ToolCall, ToolResult

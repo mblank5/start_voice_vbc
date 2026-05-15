@@ -20,5 +20,5 @@ class LLMClient(ABC):
         `messages` follows the OpenAI chat format: [{"role": ..., "content": ...}].
         """
 
-    async def aclose(self) -> None:
+    async def aclose(self) -> None:  # noqa: B027 - intentional empty default; override is optional
         """Release resources. Default is no-op."""

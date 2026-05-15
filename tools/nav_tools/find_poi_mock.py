@@ -12,7 +12,6 @@ from typing import Any
 from packages.contracts.common import now_ms
 from packages.contracts.tool_protocol import ToolCall, ToolResult, ToolResultStatus
 from packages.core import BaseTool, ToolContext
-
 from tools.nav_tools._shared import SPEC
 
 # Tiny default corpus so sanity tests pass without a scenario.

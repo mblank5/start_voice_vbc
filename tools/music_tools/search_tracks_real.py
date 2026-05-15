@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from packages.contracts.tool_protocol import ToolCall, ToolResult
 from packages.core import BaseTool, ToolContext
-
 from tools.music_tools._shared import SEARCH_TRACKS_SPEC
 
 

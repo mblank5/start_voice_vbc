@@ -14,7 +14,7 @@ Contract:
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import AsyncIterator
+from collections.abc import AsyncIterator
 
 from packages.contracts.common import UserId
 from packages.contracts.state_schema import (
