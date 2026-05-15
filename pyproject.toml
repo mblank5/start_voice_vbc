@@ -50,7 +50,7 @@ plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
-testpaths = ["tests", "packages", "agents", "harness", "sandbox", "eval", "tools"]
+testpaths = ["tests", "packages", "agents", "harness", "sandbox", "eval", "tools", "observability"]
 
 [tool.uv.workspace]
 members = ["packages/*", "agents/*", "services/*"]
