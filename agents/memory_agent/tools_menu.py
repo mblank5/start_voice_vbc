@@ -1,6 +1,6 @@
+"""Tool ids this agent subscribes to."""
+
 TOOLS: list[str] = [
-    # "memory.ltm_query",
-    # "memory.ltm_upsert",
-    # "memory.episode_query",
-    # "memory.episode_append",
+    "memory.ltm_query",
+    "memory.ltm_upsert",
 ]

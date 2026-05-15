@@ -1,0 +1,33 @@
+slug: memory_save_recall
+description: |
+  两轮对话：先"记住我家在朝阳区"，再"我家在哪"。验证记忆 agent 写入后能召回。
+
+seed: 0
+
+initial_state:
+  vehicle:
+    gear: P
+    location: {lat: 39.9042, lng: 116.4074, heading_deg: 0, speed_kmh: 0}
+    battery_pct: 80
+  user:
+    user_id: u_demo
+    persona_id: default
+
+turns:
+  - utterance: 记住我家在朝阳区
+    expected: Memory agent 调 ltm_upsert，回复"已记住"。
+    assertions:
+      - {kind: agent_reached, target: memory}
+      - {kind: tool_called, target: memory.ltm_upsert}
+      - {kind: reply_contains, value: "记住"}
+
+  - utterance: 我家在哪
+    expected: Memory agent 调 ltm_query，从存储里召回。
+    assertions:
+      - {kind: agent_reached, target: memory}
+      - {kind: tool_called, target: memory.ltm_query}
+      - {kind: reply_contains, value: "朝阳"}
+
+events: []
+
+final_assertions: []
