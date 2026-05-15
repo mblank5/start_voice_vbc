@@ -7,11 +7,16 @@
 - 带显式超时（由 wall_ms 传入）
 
 兼容接口：base_url 形如 https://api.longcat.chat/openai，会拼接 /v1/chat/completions。
+
+支持两种模式：
+- `chat()`：非流式，等完整响应。Planner 用，因为需要完整 JSON。
+- `stream_chat()`：SSE 流式，逐 token 产出。Composer 用，TTS 可以边收边合成。
 """
 
 from __future__ import annotations
 
 import os
+from collections.abc import AsyncIterator
 from typing import Any
 
 import httpx
@@ -63,25 +68,24 @@ class LongCatClient(LLMClient):
             limits=httpx.Limits(max_connections=32, max_keepalive_connections=16),
         )
 
-    async def chat(self, messages: list[dict], **kwargs: Any) -> str:
+    def _build_payload(self, messages: list[dict], stream: bool, kwargs: dict) -> dict[str, Any]:
+        """构建 OpenAI 兼容的 chat/completions payload。"""
         model = kwargs.pop("model", self._default_model)
-        # 默认非流式；MVP 阶段简化。流式切入见 services/llm-inference/README.md。
         payload: dict[str, Any] = {
             "model": model,
             "messages": messages,
-            "stream": False,
+            "stream": stream,
         }
-        # 允许调用方传 temperature / max_tokens / response_format 等。
         for k in ("temperature", "max_tokens", "top_p", "response_format"):
             if k in kwargs:
                 payload[k] = kwargs[k]
+        return payload
 
+    async def chat(self, messages: list[dict], **kwargs: Any) -> str:
+        payload = self._build_payload(messages, stream=False, kwargs=kwargs)
         body = orjson.dumps(payload)
         try:
-            resp = await self._client.post(
-                "/v1/chat/completions",
-                content=body,
-            )
+            resp = await self._client.post("/v1/chat/completions", content=body)
         except httpx.HTTPError as e:
             _log.exception("longcat_http_failed", error=repr(e))
             raise TransportError(f"LongCat request failed: {e!r}") from e
@@ -92,9 +96,7 @@ class LongCatClient(LLMClient):
                 status=resp.status_code,
                 body_preview=resp.text[:200],
             )
-            raise TransportError(
-                f"LongCat returned {resp.status_code}: {resp.text[:200]}"
-            )
+            raise TransportError(f"LongCat returned {resp.status_code}: {resp.text[:200]}")
 
         data = orjson.loads(resp.content)
         try:
@@ -104,6 +106,54 @@ class LongCatClient(LLMClient):
             raise TransportError(f"LongCat unexpected response shape: {e!r}") from e
 
         return content
+
+    async def stream_chat(
+        self, messages: list[dict], **kwargs: Any
+    ) -> AsyncIterator[str]:
+        """SSE 流式 chat。yield 每个 chunk 的 delta.content（已是 string）。
+
+        SSE 协议：
+            data: {"choices":[{"delta":{"content":"你"},"index":0}]}
+            data: {"choices":[{"delta":{"content":"好"},"index":0}]}
+            data: [DONE]
+        遇到 [DONE] 或空行结束。错误返回 TransportError。
+        """
+        payload = self._build_payload(messages, stream=True, kwargs=kwargs)
+        body = orjson.dumps(payload)
+        try:
+            async with self._client.stream(
+                "POST",
+                "/v1/chat/completions",
+                content=body,
+            ) as resp:
+                if resp.status_code >= 400:
+                    text = await resp.aread()
+                    msg = f"LongCat stream returned {resp.status_code}: {text[:200]!r}"
+                    raise TransportError(msg)
+
+                async for line in resp.aiter_lines():
+                    if not line or not line.startswith("data:"):
+                        continue
+                    payload_str = line[5:].strip()
+                    if not payload_str:
+                        continue
+                    if payload_str == "[DONE]":
+                        return
+                    try:
+                        chunk = orjson.loads(payload_str)
+                    except orjson.JSONDecodeError:
+                        # 个别空 keep-alive 行，跳过。
+                        continue
+                    try:
+                        delta = chunk["choices"][0].get("delta", {})
+                    except (KeyError, IndexError, TypeError):
+                        continue
+                    piece = delta.get("content")
+                    if piece:
+                        yield piece
+        except httpx.HTTPError as e:
+            _log.exception("longcat_stream_failed", error=repr(e))
+            raise TransportError(f"LongCat stream failed: {e!r}") from e
 
     async def aclose(self) -> None:
         await self._client.aclose()
