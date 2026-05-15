@@ -6,8 +6,7 @@ but routes calls to co-located agent/tool instances via dict lookup.
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable
-from typing import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 
 import structlog
 
@@ -15,7 +14,7 @@ from packages.contracts.agent_protocol import AgentRequest, AgentResponse, Agent
 from packages.contracts.common import AgentId
 from packages.contracts.tool_protocol import ToolCall, ToolResult
 from packages.core.agent_base import BaseAgent
-from packages.core.errors import ToolNotFound, TransportError
+from packages.core.errors import TransportError
 from packages.core.transport import Transport
 
 _log = structlog.get_logger(__name__)

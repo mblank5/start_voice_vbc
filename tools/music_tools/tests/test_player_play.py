@@ -13,7 +13,6 @@ from packages.contracts.common import (
     now_ms,
 )
 from packages.contracts.tool_protocol import ToolCall, ToolResultStatus
-
 from tools.music_tools.player_play_mock import PlayerPlayTool
 
 

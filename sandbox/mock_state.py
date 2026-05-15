@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any, AsyncIterator
+from collections.abc import AsyncIterator
+from typing import Any
 
 from packages.contracts.common import UserId
 from packages.contracts.state_schema import (
@@ -16,7 +17,6 @@ from packages.contracts.state_schema import (
     VehicleState,
 )
 from packages.core.state_backend import StateBackend, StateSubscription
-
 from sandbox.scenario import InitialState
 
 

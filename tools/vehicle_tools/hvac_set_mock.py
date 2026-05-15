@@ -5,7 +5,6 @@ from __future__ import annotations
 from packages.contracts.common import now_ms
 from packages.contracts.tool_protocol import ToolCall, ToolResult, ToolResultStatus
 from packages.core import BaseTool, ToolContext
-
 from tools.vehicle_tools._shared import HVAC_SET_SPEC
 
 

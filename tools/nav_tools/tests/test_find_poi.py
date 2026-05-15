@@ -9,15 +9,14 @@ from __future__ import annotations
 import pytest
 
 from packages.contracts.common import (
+    AgentId,
     SpanId,
     ToolCallId,
     TraceId,
     new_id,
     now_ms,
 )
-from packages.contracts.common import AgentId
 from packages.contracts.tool_protocol import ToolCall, ToolResultStatus
-
 from tools.nav_tools.find_poi_mock import FindPoiTool
 
 

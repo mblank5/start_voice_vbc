@@ -13,14 +13,14 @@ from collections.abc import AsyncIterator
 
 import pytest
 
+from harness import ParallelDispatcher, PlannerFn, ReActExecutor, ReActTermination
+from harness.react_executor import PlannerAction, PlannerOutput
 from packages.contracts.agent_protocol import AgentRequest, AgentResponse, ResponseStatus
 from packages.contracts.common import (
-    AgentId,
-    RequestId,
+    SessionId,
     SpanId,
     TraceId,
     TurnId,
-    SessionId,
     new_id,
     now_ms,
 )
@@ -28,9 +28,6 @@ from packages.contracts.telemetry_schema import ReActStep
 from packages.contracts.tool_protocol import ToolCall, ToolResult
 from packages.core import Transport
 from packages.core.budget import Budget
-
-from harness import ParallelDispatcher, PlannerFn, ReActExecutor, ReActTermination
-from harness.react_executor import PlannerAction, PlannerOutput
 
 
 class _FakeTransport(Transport):

@@ -47,10 +47,14 @@ async def test_nav_e2e_with_real_llm() -> None:
     - find_poi tool 真的被触发（说明 planner JSON 解析成功 + 分派到 nav agent）
     - 回复里含"天安门"（说明 composer 用上了观测结果）
     """
+    from agents.nav_agent.agent import NavAgent
+    from agents.system_agent.agent import SystemAgent
     from packages.contracts.agent_protocol import (
         AgentRequest,
-        Budget as MsgBudget,
         ResponseStatus,
+    )
+    from packages.contracts.agent_protocol import (
+        Budget as MsgBudget,
     )
     from packages.contracts.common import (
         AgentId,
@@ -67,9 +71,6 @@ async def test_nav_e2e_with_real_llm() -> None:
     from packages.core.inproc_transport import InProcTransport
     from packages.core.llm_clients import LongCatClient
     from packages.core.tool_base import ToolContext
-
-    from agents.nav_agent.agent import NavAgent
-    from agents.system_agent.agent import SystemAgent
     from sandbox.mock_state import MockStateBackend
     from sandbox.scenario import InitialState
     from sandbox.tool_executor import build_tool_executor

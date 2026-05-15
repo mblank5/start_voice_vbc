@@ -7,7 +7,6 @@ from typing import Any
 from packages.contracts.common import now_ms
 from packages.contracts.tool_protocol import ToolCall, ToolResult, ToolResultStatus
 from packages.core import BaseTool, ToolContext
-
 from tools.music_tools._shared import SEARCH_TRACKS_SPEC
 
 # Category → ordered track list. First match wins when scanning the query.

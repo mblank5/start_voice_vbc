@@ -11,7 +11,7 @@ from __future__ import annotations
 import structlog
 
 from packages.contracts.agent_protocol import AgentRequest, AgentResponse, ResponseStatus
-from packages.contracts.common import AgentId, SpanId, ToolCallId, ToolId, now_ms, new_id
+from packages.contracts.common import AgentId, SpanId, ToolCallId, ToolId, new_id, now_ms
 from packages.contracts.tool_protocol import ToolCall, ToolResultStatus
 from packages.core import BaseAgent
 
