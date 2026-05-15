@@ -30,12 +30,12 @@ from typing import Any
 
 import structlog
 
-from packages.contracts.agent_protocol import AgentRequest, AgentResponse, Budget as MsgBudget
+from harness.dispatcher import ParallelDispatcher
+from packages.contracts.agent_protocol import AgentRequest, AgentResponse
+from packages.contracts.agent_protocol import Budget as MsgBudget
 from packages.contracts.common import RequestId, SessionId, SpanId, TraceId, TurnId, new_id, now_ms
 from packages.contracts.telemetry_schema import ReActStep
 from packages.core.budget import Budget
-
-from harness.dispatcher import ParallelDispatcher
 
 _log = structlog.get_logger(__name__)
 

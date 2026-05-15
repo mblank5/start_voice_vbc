@@ -30,7 +30,7 @@ class ToolContext:
     state: StateBackend
     # Emit a structured event for observability. Wired by the registry to the telemetry collector.
     # Keep payloads small; use `payload_ref` patterns for large blobs.
-    emit_event: "callable"
+    emit_event: callable
 
 
 class BaseTool(ABC):

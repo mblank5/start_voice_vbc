@@ -9,10 +9,8 @@ Phase 0: skeleton only. Real impl must:
 
 from __future__ import annotations
 
-from packages.contracts.common import now_ms
-from packages.contracts.tool_protocol import ToolCall, ToolResult, ToolResultStatus
+from packages.contracts.tool_protocol import ToolCall, ToolResult
 from packages.core import BaseTool, ToolContext
-
 from tools.vehicle_tools._shared import WINDOW_SET_SPEC
 
 

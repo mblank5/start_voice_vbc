@@ -36,7 +36,7 @@ class Session:
         self._cancel_scope: anyio.CancelScope | None = None
 
     @classmethod
-    def start(cls, user_id: UserId, transport: Transport, state: StateBackend) -> "Session":
+    def start(cls, user_id: UserId, transport: Transport, state: StateBackend) -> Session:
         return cls(
             id=SessionId(new_id("sess")),
             user_id=user_id,

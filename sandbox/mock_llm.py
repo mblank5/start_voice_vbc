@@ -192,10 +192,8 @@ class MockLLMClient(LLMClient):
             return reply
 
         # Multiple summaries (multi-intent): join with "。" for clean composition.
-        parts: list[str] = []
-        for s in cleaned:
-            # Trim any existing trailing punctuation so joins are uniform.
-            parts.append(s.rstrip("。！!？?、，,；;"))
+        # Trim any existing trailing punctuation so joins are uniform.
+        parts = [s.rstrip("。！!？?、，,；;") for s in cleaned]
         return "。".join(parts) + "。"
 
 

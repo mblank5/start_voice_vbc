@@ -14,7 +14,7 @@ _log = structlog.get_logger(__name__)
 def build_tool_executor(
     tools: dict[ToolId, BaseTool],
     tool_ctx: ToolContext,
-) -> "callable":
+) -> callable:
     """Return an async callable that resolves and executes tool calls.
 
     Suitable as the `tool_executor` argument for InProcTransport.

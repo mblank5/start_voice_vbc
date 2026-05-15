@@ -15,10 +15,16 @@ import pathlib
 import pytest
 import yaml
 
+from agents.music_agent.agent import MusicAgent
+from agents.nav_agent.agent import NavAgent
+from agents.system_agent.agent import SystemAgent
+from agents.vehicle_agent.agent import VehicleAgent
 from packages.contracts.agent_protocol import (
     AgentRequest,
-    Budget as MsgBudget,
     ResponseStatus,
+)
+from packages.contracts.agent_protocol import (
+    Budget as MsgBudget,
 )
 from packages.contracts.common import (
     AgentId,
@@ -34,11 +40,6 @@ from packages.contracts.common import (
 from packages.core.agent_base import AgentContext
 from packages.core.inproc_transport import InProcTransport
 from packages.core.tool_base import ToolContext
-
-from agents.music_agent.agent import MusicAgent
-from agents.nav_agent.agent import NavAgent
-from agents.system_agent.agent import SystemAgent
-from agents.vehicle_agent.agent import VehicleAgent
 from sandbox.mock_llm import MockLLMClient
 from sandbox.mock_state import MockStateBackend
 from sandbox.scenario import Scenario

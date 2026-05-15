@@ -12,8 +12,6 @@ happens in a separate runner that caches outputs.
 
 from __future__ import annotations
 
-import orjson
-
 from packages.prompts.eval_runner import METRICS
 from packages.prompts.template import PromptTemplate
 

@@ -11,20 +11,19 @@ from dataclasses import dataclass
 
 import structlog
 
+from agents.system_agent.composer import Composer
+from agents.system_agent.planner import Planner
+from harness import ParallelDispatcher, ReActExecutor
 from packages.contracts.agent_protocol import (
     AgentRequest,
     AgentResponse,
     ResponseStatus,
 )
-from packages.contracts.common import AgentId, SpanId, TraceId, new_id, now_ms
+from packages.contracts.common import AgentId, SpanId, new_id, now_ms
 from packages.core import AgentContext, BaseAgent
 from packages.core.budget import Budget
 from packages.core.llm_client import LLMClient
 from packages.prompts import PromptRegistry, load_default_registry
-
-from agents.system_agent.composer import Composer
-from agents.system_agent.planner import Planner
-from harness import ParallelDispatcher, ReActExecutor
 
 _log = structlog.get_logger(__name__)
 
