@@ -1,15 +1,13 @@
 name: Deploy web demo to Pages
 
-# 每次 push 到主干分支、且 web/** 发生变化时部署。
-# 允许手动触发。
+# 触发：
+# - 主干分支 push（第一次开 Pages 也能首部署，不再用 paths 过滤）
+# - 手动触发（workflow_dispatch）
 on:
   push:
     branches:
       - main
       - phase-0-skeleton
-    paths:
-      - 'web/**'
-      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 # Pages 需要以下权限
