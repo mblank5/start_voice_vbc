@@ -1,0 +1,27 @@
+slug: manual_tire_pressure
+description: |
+  问"胎压多少合适" → manual_qa agent 调 manual_search → 返回 2.4 巴 + 手册引用。
+
+seed: 0
+
+initial_state:
+  vehicle:
+    gear: P
+    location: {lat: 39.9042, lng: 116.4074, heading_deg: 0, speed_kmh: 0}
+    battery_pct: 80
+  user:
+    user_id: u_demo
+    persona_id: default
+
+turns:
+  - utterance: 胎压多少合适
+    expected: Manual QA agent 调 manual_search，返回 2.4 巴 + 手册页码。
+    assertions:
+      - {kind: agent_reached, target: manual_qa}
+      - {kind: tool_called, target: manual.manual_search}
+      - {kind: reply_contains, value: "2.4"}
+      - {kind: reply_contains, value: "P."}
+
+events: []
+
+final_assertions: []

@@ -54,7 +54,12 @@ class Planner:
         persona_style: str = "",
         recent_turns: str = "",
         available_agents: str = (
-            "nav - 导航Agent\nvehicle - 车控Agent\nmusic - 音乐Agent"
+            "nav - 导航Agent\n"
+            "vehicle - 车控Agent\n"
+            "music - 音乐Agent\n"
+            "wiki - 百科Agent（天气/股价/新闻/附近 POI）\n"
+            "memory - 记忆Agent（记住/回忆个人信息）\n"
+            "manual_qa - 手册Agent（车辆使用手册问答）"
         ),
         registry: PromptRegistry | None = None,
         prompt_id: str = "system_agent.planner",

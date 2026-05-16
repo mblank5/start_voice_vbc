@@ -52,10 +52,21 @@ from packages.contracts.tool_protocol import ToolCall, ToolResult
 from packages.core.agent_base import AgentContext
 from packages.core.inproc_transport import InProcTransport
 from packages.core.tool_base import BaseTool, ToolContext
+
+from agents.manual_qa_agent.agent import ManualQaAgent
+from agents.memory_agent.agent import MemoryAgent
+from agents.music_agent.agent import MusicAgent
+from agents.nav_agent.agent import NavAgent
+from agents.system_agent.agent import SystemAgent
+from agents.vehicle_agent.agent import VehicleAgent
+from agents.wiki_agent.agent import WikiAgent
 from sandbox.llm_factory import LLMKind, build_llm
 from sandbox.mock_state import MockStateBackend
 from sandbox.scenario import AssertionKind, Scenario, ScenarioAssertion
 from sandbox.tool_executor import build_tool_executor
+from tools.manual_tools.manual_search_mock import ManualSearchTool
+from tools.memory_tools.ltm_query_mock import LtmQueryTool
+from tools.memory_tools.ltm_upsert_mock import LtmUpsertTool
 from tools.music_tools.player_next_mock import PlayerNextTool
 from tools.music_tools.player_pause_mock import PlayerPauseTool
 from tools.music_tools.player_play_mock import PlayerPlayTool
@@ -64,6 +75,8 @@ from tools.nav_tools.find_poi_mock import FindPoiTool
 from tools.vehicle_tools.door_lock_mock import DoorLockTool
 from tools.vehicle_tools.hvac_set_mock import HvacSetTool
 from tools.vehicle_tools.window_set_mock import WindowSetTool
+from tools.wiki_tools.geo_search_mock import GeoSearchTool
+from tools.wiki_tools.web_search_mock import WebSearchTool
 
 _log = structlog.get_logger(__name__)
 
@@ -94,6 +107,11 @@ def _build_tools() -> dict[ToolId, BaseTool]:
         ToolId("music.player_pause"): PlayerPauseTool(),
         ToolId("music.player_next"): PlayerNextTool(),
         ToolId("music.search_tracks"): SearchTracksTool(),
+        ToolId("wiki.web_search"): WebSearchTool(),
+        ToolId("wiki.geo_search"): GeoSearchTool(),
+        ToolId("memory.ltm_query"): LtmQueryTool(),
+        ToolId("memory.ltm_upsert"): LtmUpsertTool(),
+        ToolId("manual.manual_search"): ManualSearchTool(),
     }
 
 
@@ -166,11 +184,17 @@ async def run(scenario: Scenario, dry_run: bool, llm_kind: LLMKind = "auto") -> 
     nav_agent = _wrap_agent_handler(NavAgent(agent_ctx), "nav", trackers)
     vehicle_agent = _wrap_agent_handler(VehicleAgent(agent_ctx), "vehicle", trackers)
     music_agent = _wrap_agent_handler(MusicAgent(agent_ctx), "music", trackers)
+    wiki_agent = _wrap_agent_handler(WikiAgent(agent_ctx), "wiki", trackers)
+    memory_agent = _wrap_agent_handler(MemoryAgent(agent_ctx), "memory", trackers)
+    manual_qa_agent = _wrap_agent_handler(ManualQaAgent(agent_ctx), "manual_qa", trackers)
     system_agent = SystemAgent(agent_ctx, llm=llm)
 
     agent_registry[NavAgent.AGENT_ID] = nav_agent  # type: ignore[index]
     agent_registry[VehicleAgent.AGENT_ID] = vehicle_agent  # type: ignore[index]
     agent_registry[MusicAgent.AGENT_ID] = music_agent  # type: ignore[index]
+    agent_registry[WikiAgent.AGENT_ID] = wiki_agent  # type: ignore[index]
+    agent_registry[MemoryAgent.AGENT_ID] = memory_agent  # type: ignore[index]
+    agent_registry[ManualQaAgent.AGENT_ID] = manual_qa_agent  # type: ignore[index]
 
     # 8. Run turns.
     session_id = SessionId(new_id("sess"))
